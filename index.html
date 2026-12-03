@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drishti Credit EWS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE enterprise credit-risk terminal (S&P Capital IQ RiskGauge register): dense, calm, precise
+   COLOUR white canvas, navy sidebar, navy-blue accent; status green/amber/orange/red reserved for risk bands
+   TYPE Inter only, tabular numerals
+   LAYOUT fixed left sidebar + top bar; page header, insight strip, KPI row, card grid. Phone: sidebar becomes a top tab strip */
+:root{color-scheme:light;--bg:#f5f7fa;--ink:#0f172a;--ink2:#334155;--mut:#64748b;--panel:#f1f5f9;--card:#ffffff;--rule:#e2e8f0;--rule2:#cbd5e1;--acc:#1e4f91;--acc2:#e8f0fb;--red:#d6201f;--hi:#f8fafc;--nav:#0d2340;--nav2:#16345c;
+--s1:#2563eb;--s2:#f47230;--s3:#00a884;--s4:#6a4ce2;--good:#16a34a;--warn:#e9a300;--ser:#f07a3a;--crit:#dc2626;--shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif;font-weight:650;letter-spacing:-.01em;line-height:1.25;margin:0;color:var(--ink)}
+h1{font-size:22px}
+h2{font-size:18px}
+h3{font-size:14.5px;font-weight:600}
+h4{font-size:13.5px;font-weight:600}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--nav);color:#cbd5e1;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;z-index:40}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.logo .mk{width:34px;height:34px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.logo b{display:block;color:#fff;font-size:16px;letter-spacing:.01em}
+.logo span{display:block;font-size:11.5px;color:#94a3b8}
+.navlab{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#7187a6;padding:10px 10px 6px}
+nav#nav{display:flex;flex-direction:column;gap:2px}
+nav#nav a{display:flex;align-items:center;gap:10px;color:#cbd5e1;padding:9px 10px;border-radius:7px;font-size:13.5px;font-weight:500;min-height:40px;text-decoration:none;position:relative}
+nav#nav a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+nav#nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+nav#nav a[aria-current=page]{background:var(--nav2);color:#fff;font-weight:600}
+nav#nav a[aria-current=page]::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#e3412f}
+.sidefoot{margin-top:auto;font-size:11.5px;color:#7187a6;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.08);line-height:1.5}
+.sidefoot b{color:#cbd5e1;font-weight:600}
+.topbar{background:#fff;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:30}
+.topin{display:flex;align-items:center;gap:14px;padding:10px 28px;min-height:58px}
+.crumb{font-size:13px;color:var(--mut);white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.tsearch{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--rule2);border-radius:8px;padding:0 10px;background:var(--hi);min-height:38px;width:min(340px,40vw)}
+.tsearch svg{width:15px;height:15px;stroke:var(--mut);fill:none;stroke-width:2;flex:none}
+.tsearch select{border:0;background:transparent;flex:1;min-height:36px;font-size:13.5px;outline:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);background:var(--panel);border:1px solid var(--rule);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px}
+.band{padding-block:22px 28px}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--acc);margin-bottom:4px}
+.insight{margin-top:14px;background:#fff;border:1px solid var(--rule);border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;box-shadow:var(--shadow)}
+.insight .it{font-weight:600;font-size:15px;color:var(--ink);display:block}
+.insight .is{color:var(--mut);font-size:13px;margin-top:3px;display:block}
+.sub{color:var(--mut);margin:.4em 0 0;max-width:90ch;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:16px}
+@media(max-width:1280px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px 13px;box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--acc)}
+.kpi.alert::before{background:var(--crit)}
+.kpi .l{order:-1;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);line-height:1.35;min-height:2.7em}
+.kpi .n{font-size:28px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;line-height:1.15;margin-top:4px;color:var(--ink)}
+.kpi.alert .n{color:var(--crit)}
+.kpi .d{font-size:12px;margin-top:4px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.grid2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow)}
+.card>h3,.card .head2 h3{font-size:14.5px}
+.card .cap{color:var(--mut);font-size:12.5px;margin:3px 0 12px;line-height:1.45}
+.fig{position:relative;min-height:330px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.s{min-height:220px}
+.fig.xs{min-height:190px}
+svg text{fill:var(--mut);font:11.5px Inter,sans-serif}
+svg .lab{fill:var(--ink);font-weight:600}
+svg .halo{paint-order:stroke;stroke:#fff;stroke-width:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent;background:var(--panel);color:var(--ink2)}
+.chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chip.Low{background:#e8f7ee;color:#166534}.chip.Moderate{background:#fff6dc;color:#8a5d00}.chip.High{background:#ffeadd;color:#9a3d12}.chip.Severe{background:#fde7e7;color:#991b1b}
+.Low i{background:var(--good)}.Moderate i{background:var(--warn)}.High i{background:var(--ser)}.Severe i{background:var(--crit)}
+.tag{display:inline-block;font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:4px;background:var(--panel);color:var(--ink2);white-space:nowrap;border:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:9px 10px;border-bottom:1px solid var(--rule);border-top:1px solid var(--rule);white-space:nowrap;background:var(--hi)}
+th:first-child{border-left:1px solid var(--rule);border-radius:6px 0 0 6px}th:last-child{border-right:1px solid var(--rule);border-radius:0 6px 6px 0}
+td{padding:9px 10px;border-bottom:1px solid #eef2f6;vertical-align:middle;color:var(--ink2)}
+td b{color:var(--ink);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f5f9ff}
+th button{all:unset;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sbar{display:flex;align-items:center;gap:8px;min-width:110px}
+.sbar b{width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.sbar span{flex:1;height:6px;background:#edf1f5;border-radius:3px;overflow:hidden}
+.sbar span i{display:block;height:100%;border-radius:3px}
+.up{color:var(--crit)}.down{color:var(--good)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 10px}
+.inp,.ctrl select,.ctrl input[type=search]{min-height:38px;padding:7px 10px;border:1px solid var(--rule2);border-radius:8px;background:#fff;font-size:14px}
+.ctrl input[type=search]{min-width:260px}
+.seg{display:inline-flex;border:1px solid var(--rule2);border-radius:8px;overflow:hidden;flex-wrap:wrap;background:#fff}
+.seg button{border:0;background:none;padding:8px 12px;cursor:pointer;min-height:38px;font-size:13px;font-weight:500;color:var(--ink2);border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:600}
+.seg button .ct{font-size:11px;margin-left:5px;padding:0 6px;border-radius:999px;background:var(--panel);color:var(--mut)}
+.seg button[aria-pressed=true] .ct{background:rgba(255,255,255,.2);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.legend i.dot{height:9px;width:9px;border-radius:50%}
+#tip{position:fixed;pointer-events:none;z-index:99;background:#0f172a;color:#fff;padding:7px 10px;border-radius:6px;font-size:12.5px;max-width:300px;opacity:0;transition:opacity .1s;white-space:pre-line;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.head2{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.panel{background:var(--hi);border:1px solid var(--rule);padding:14px 16px;border-radius:10px}
+.pbar{height:6px;background:#edf1f5;border-radius:3px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.ev{border:1px solid var(--rule);border-left:3px solid var(--crit);padding:9px 12px;margin:8px 0;background:#fff;border-radius:0 8px 8px 0;font-size:13.5px}
+.ev.positive{border-left-color:var(--good)}.ev.moderate{border-left-color:var(--ser)}.ev.low{border-left-color:var(--warn)}.ev.none{border-left-color:var(--rule2)}
+.ev small{color:var(--mut)}
+.memo{line-height:1.6;font-size:13.5px}
+.memo h4{margin:14px 0 4px}
+.memo ul{margin:4px 0;padding-left:20px}
+.memo p{margin:.4em 0}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;min-height:38px;font-size:13.5px}
+.btn:hover{background:#173f75}
+.btn.ghost{background:#fff;color:var(--acc);border-color:var(--rule2)}
+.btn.ghost:hover{background:var(--acc2)}
+.btn.sm{min-height:32px;padding:5px 11px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:12.5px;color:var(--mut)}
+.sim{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.sim>.panel{background:#fff;box-shadow:var(--shadow);position:sticky;top:76px}
+.field{margin-bottom:14px}
+.field label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.field label output{font-variant-numeric:tabular-nums;color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.big{font-size:clamp(32px,4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.mini div{background:var(--hi);border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
+.mini b{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mini span{font-size:11.5px;color:var(--mut)}
+.view{display:none}
+.view.on{display:block}
+.state{border:1px dashed var(--rule2);border-radius:10px;padding:18px;text-align:center;color:var(--mut);font-size:13.5px;background:var(--hi)}
+.state.err{border-color:#f0b4b4;background:#fff6f6;color:#9b2c2c}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--rule2);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.act{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f6}
+.act:last-child{border-bottom:0}
+.act .why{font-size:12.5px;color:var(--mut)}
+.prio{font-size:10.5px;font-weight:700;padding:3px 0;border-radius:4px;color:#fff;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.heat{border-collapse:separate;border-spacing:2px}
+.heat td{padding:0;border:0;border-radius:3px;text-align:center;font-size:11.5px;font-variant-numeric:tabular-nums;height:28px;min-width:58px}
+.heat td.nm{text-align:left;padding:4px 8px;white-space:nowrap;min-width:150px;background:#fff}
+.heat th{font-size:10.5px;white-space:normal;vertical-align:bottom;min-width:58px;line-height:1.25;border:0;background:none;border-radius:0;text-align:center}
+.cw{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,320px);gap:16px;margin-top:16px;align-items:start}
+.cw .card{padding:14px}
+#chatlog{min-height:420px;max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
+.msg{padding:10px 13px;border-radius:10px;max-width:92%;font-size:13.5px}
+.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:3px}
+.msg.a{align-self:flex-start;background:var(--hi);border:1px solid var(--rule);border-bottom-left-radius:3px}
+.msg .meta{font-size:11.5px;color:var(--mut);margin-top:6px}
+.cite{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;background:var(--acc2);color:var(--acc);cursor:pointer;border:0;margin:0 1px}
+#chatform{display:flex;gap:8px;margin-top:10px}
+#chatform textarea{flex:1;min-height:50px;max-height:160px;padding:10px;border:1px solid var(--rule2);border-radius:8px;font-size:14px;resize:vertical}
+.doc{border:1px solid var(--rule);border-radius:8px;padding:9px 10px;margin-top:8px;font-size:13px;background:#fff}
+.doc b{display:block;overflow-wrap:anywhere}
+.drop{display:block;border:1.5px dashed var(--rule2);border-radius:10px;padding:16px;text-align:center;font-size:13px;color:var(--mut);cursor:pointer;background:var(--hi)}
+.drop.over{border-color:var(--acc);background:var(--acc2)}
+.sess{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 8px;border-radius:6px;cursor:pointer;font-size:13px}
+.sess:hover,.sess[aria-current=true]{background:var(--acc2)}
+.passage{font-size:13px;line-height:1.55;background:var(--hi);border:1px solid var(--rule);border-radius:8px;padding:10px;margin-top:8px;max-height:280px;overflow:auto;white-space:pre-wrap}
+dl.def{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0;font-size:13.5px}
+dl.def dt{font-weight:600}
+dl.def dd{margin:0;color:var(--mut)}
+code{font-size:12.5px;background:var(--hi);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--hi);padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;white-space:pre-wrap;border:1px solid var(--rule)}
+dialog{border:1px solid var(--rule);border-radius:12px;padding:22px;max-width:min(520px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.18)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.ent{background:#fff;border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:16px 18px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+.ent .av{width:46px;height:46px;border-radius:10px;background:var(--nav);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.ent .panel{background:var(--hi)}
+footer{color:var(--mut);font-size:12px;padding:18px 0 40px;border-top:1px solid var(--rule);margin-top:10px}
+@media(max-width:1180px){.cw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:6px 10px;gap:8px;overflow-x:auto}.logo{border:0;margin:0;padding:0 6px 0 0}.logo span,.logo b,.navlab,.sidefoot{display:none}.logo{flex:none}nav#nav{flex-direction:row;flex:none}nav#nav a{white-space:nowrap;min-height:40px;flex:none}nav#nav a[aria-current=page]::before{display:none}.topbar{position:static}.grid2,.grid2e,.grid3,.sim{grid-template-columns:minmax(0,1fr)}.sim>.panel{position:static}}
+@media(max-width:600px){.wrap{padding:0 14px}.topin{padding:8px 14px;flex-wrap:wrap}.tsearch{width:100%;margin-left:0}.crumb{display:none}nav#nav a svg{display:none}table{font-size:12.5px}th,td{padding:7px 6px}.hide-s{display:none}.ctrl input[type=search]{min-width:0;width:100%}.kpi .n{font-size:24px}.act{grid-template-columns:76px minmax(0,1fr)}.act .btn{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="logo"><div class="mk">D</div><div><b>Drishti</b><span>Credit early-warning desk</span></div></div>
+ <div class="navlab">Monitor</div>
+ <nav id="nav"><a href="#portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Portfolio overview</span></a><a href="#forensic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg><span>Forensic intelligence</span></a><a href="#borrower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M2 21h20"/></svg><span>Borrower analysis</span></a><a href="#capacity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg><span>Debt capacity</span></a><a href="#copilot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span>AI Copilot</span></a><a href="#backtest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Backtest</span></a><a href="#method"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Method &amp; data</span></a></nav>
+ <div class="sidefoot"><b>50 borrowers · 30 sectors</b><br>Screener.in annual accounts, rating releases, news scan<br><span id="asof-side"></span></div>
+</aside>
+<div class="mainc">
+<header class="topbar"><div class="topin">
+ <div class="crumb">Drishti / <b id="crumb">Portfolio overview</b></div>
+ <label class="tsearch" for="jump"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><select id="jump" aria-label="Jump to borrower"><option value="">Jump to a borrower…</option></select></label>
+ <span class="pill hide-s"><i></i><span id="asof-top">Live</span></span>
+</div></header>
+<main>
+<div id="boot" class="wrap band"><div class="state"><span class="spin"></span><span id="bootmsg">Loading borrower data…</span></div></div>
+
+<!-- PORTFOLIO -->
+<section id="v-portfolio" class="view"><div class="wrap band">
+ <div class="phead"><div><div class="eyebrow">Monitor</div><h1>Portfolio overview</h1></div></div><div class="insight"><span class="it" id="p-title"></span><span class="is" id="p-sub"></span></div>
+ <div class="kpis" id="p-kpis"></div>
+ <div class="grid2">
+  <div class="card"><div class="head2"><div><h3>Action required today</h3><p class="cap" style="margin:0">Prioritised by band, covenant breaches, forensic alerts and recent news</p></div><span class="tag" id="act-count"></span></div><div id="actions" style="margin-top:6px"></div></div>
+  <div class="card"><h3>Early-warning summary</h3><p class="cap">Borrowers and share of borrowings by Drishti band</p><div class="fig xs" id="f-donut"></div><div class="scroll"><table id="band-tbl"></table></div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>Financial health versus forensic risk</h3><p class="cap">Right = weaker credit (Drishti score); up = more accounting red flags (forensic score). Bubble area = borrowings. Click a bubble to open it.</p><div class="fig" id="f-map" style="min-height:470px"></div><div class="legend" id="map-leg"></div></div>
+  <div class="card"><h3>By sector</h3><p class="cap">Each block is one borrower, coloured by band</p><div id="sector-bars"></div></div>
+ </div>
+ <div class="card" style="margin-top:22px">
+  <div class="head2"><div><h3>Borrower watchlists</h3><p class="cap" style="margin:0">Search, switch list, sort any column, click a row to open the borrower</p></div></div>
+  <div class="ctrl"><input type="search" id="q" placeholder="Search borrower, ticker or sector" aria-label="Search borrowers"><div class="seg" id="wl" role="group" aria-label="Watchlist"></div></div>
+  <div class="scroll"><table id="grid"></table></div><p class="note" id="grid-note"></p>
+ </div>
+</div></section>
+
+<!-- FORENSIC -->
+<section id="v-forensic" class="view"><div class="wrap band">
+ <div class="phead"><div><div class="eyebrow">Accounting quality</div><h1>Forensic intelligence</h1></div></div><div class="insight" style="border-left-color:var(--s4)"><span class="it" id="f-title"></span><span class="is" id="f-sub"></span></div>
+ <div class="kpis" id="f-kpis"></div>
+ <div class="card" style="margin-top:22px"><div class="head2"><div><h3>Forensic heatmap</h3><p class="cap" style="margin:0">Risk 0–100 for every red-flag test; grey = data not available. Hover for the value, click a row to open the evidence.</p></div><div class="legend" id="heat-leg"></div></div><div class="scroll" style="margin-top:10px"><table class="heat" id="heat"></table></div></div>
+ <div class="grid2e">
+  <div class="card"><h3>Beneish M-score</h3><p class="cap">Above −2.22 (dashed) sits in the manipulation-likely zone. Click a bar for the five-index breakdown.</p><div class="fig" id="f-ben"></div><div id="ben-detail"></div></div>
+  <div class="card"><h3>Accrual and cash red flags</h3><p class="cap">Profit not backed by cash: high Sloan accruals or weak three-year cash conversion</p><div class="scroll"><table id="accr-tbl"></table></div>
+   <h3 style="margin-top:20px">Working-capital anomalies</h3><p class="cap">Receivable or inventory days jumping above their own three-year average</p><div class="scroll"><table id="wc-tbl"></table></div></div>
+ </div>
+ <div class="grid2e">
+  <div class="card"><h3>Governance, auditor and regulatory alerts</h3><p class="cap">News scan with sources, evidence extracted from uploaded reports, and Screener accounting flags</p><div id="gov-feed"></div></div>
+  <div class="card"><h3>Peer anomaly detection</h3><p class="cap">Robust z-scores (median and MAD) against all 50 borrowers; 3 or more marks an outlier</p><div class="scroll"><table id="anom-tbl"></table></div>
+   <h3 style="margin-top:20px">Promoter pledge and stake</h3><p class="cap">Pledge as disclosed on Screener; stake change from the shareholding pattern</p><div class="scroll"><table id="pledge-tbl"></table></div></div>
+ </div>
+</div></section>
+
+<!-- BORROWER -->
+<section id="v-borrower" class="view"><div class="wrap band">
+ <div class="ctrl" style="margin-top:0;justify-content:flex-end"><label for="bsel" class="note">Borrower</label><select id="bsel" class="inp"></select><a class="btn sm ghost" id="b-src" target="_blank" rel="noopener">Source data</a></div>
+ <div class="ent"><div style="display:flex;gap:14px;align-items:center"><div class="av" id="b-av"></div><div><div class="eyebrow" style="margin:0">Borrower analysis</div><h1 id="b-title"></h1><p class="sub" id="b-sub" style="margin-top:2px"></p></div></div><div id="b-action"></div></div>
+ <div class="grid3">
+  <div class="card"><h3>Drishti credit score</h3><p class="cap" id="g-cap"></p><div class="fig xs" id="f-gauge"></div><div class="mini" id="b-mini" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div></div>
+  <div class="card"><h3>Forensic risk score</h3><p class="cap" id="fg-cap"></p><div class="fig xs" id="f-fgauge"></div><div class="mini" id="b-fmini" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div></div>
+  <div class="card"><h3>Health vs forensic risk</h3><p class="cap">Across: credit score. Up: forensic score. This borrower ringed.</p><div class="fig xs" id="f-quad"></div></div>
+ </div>
+ <div class="card" style="margin-top:22px"><h3>Score breakdown</h3><p class="cap">How the five pillars build the financial score, then the news overlay (points out of 100)</p><div class="fig s" id="f-wf"></div></div>
+ <div class="card" style="margin-top:22px">
+  <div class="head2"><div><h3>Evidence</h3><p class="cap" style="margin:0">Every number behind the scores, with its source</p></div><div class="seg" id="evtabs" role="tablist"><button type="button" data-t="fin" aria-pressed="true">Credit drivers</button><button type="button" data-t="for" aria-pressed="false">Forensic tests</button><button type="button" data-t="news" aria-pressed="false">News &amp; documents</button></div></div>
+  <div id="ev-body" style="margin-top:12px"></div>
+ </div>
+ <div class="grid2e">
+  <div class="card"><h3>Why it is flagged</h3><p class="cap">Generated from the top drivers without AI</p><div id="why" class="memo"></div></div>
+  <div class="card"><h3>Score history</h3><p class="cap">Credit score and forensic score by year; bands shaded</p><div class="fig s" id="f-hist"></div><div class="legend"><span><i style="background:var(--ink)"></i>Credit</span><span><i style="background:var(--s4)"></i>Forensic</span></div></div>
+ </div>
+ <div class="grid3">
+  <div class="card"><h3>Profit vs operating cash</h3><p class="cap">PAT and cash from operations, ₹ cr</p><div class="fig s" id="f-cash"></div><div class="legend"><span><i style="background:var(--s2)"></i>PAT</span><span><i style="background:var(--s1)"></i>CFO</span></div></div>
+  <div class="card"><h3>Debt vs EBITDA</h3><p class="cap">Gross borrowings and EBITDA, ₹ cr</p><div class="fig s" id="f-debt"></div><div class="legend"><span><i style="background:var(--s1)"></i>Borrowings</span><span><i style="background:var(--s2)"></i>EBITDA</span></div></div>
+  <div class="card"><h3>Working-capital days</h3><p class="cap">Receivable and inventory days</p><div class="fig s" id="f-wc"></div><div class="legend"><span><i style="background:var(--s1)"></i>Debtor days</span><span><i style="background:var(--s3)"></i>Inventory days</span></div></div>
+ </div>
+ <div class="card" style="margin-top:22px"><h3>Covenant monitor</h3><p class="cap">Typical term-loan covenants tested on the last six years</p><div class="scroll"><table id="cov"></table></div></div>
+ <div class="card" style="margin-top:22px"><div class="head2"><div><h3>Credit memo</h3><p class="cap" style="margin:0">Drafted from the computed numbers and any uploaded documents; every figure is checked back against the data</p></div><button class="btn" id="memo-btn" type="button">Draft memo</button></div><div id="memo" class="memo panel" style="margin-top:12px"></div><p class="note" id="memo-check"></p></div>
+</div></section>
+
+<!-- CAPACITY -->
+<section id="v-capacity" class="view"><div class="wrap band">
+ <div class="phead"><div><div class="eyebrow">Structuring</div><h1>Debt capacity &amp; repayment</h1></div></div>
+ <p class="sub">Cash-verified debt capacity: EBITDA is cut to the share that actually turned into operating cash over three years, less maintenance capex, then debt is sized and sculpted so every year's debt service meets the target DSCR.</p>
+ <div class="sim">
+  <div class="panel">
+   <div class="field"><label for="csel">Borrower</label><select id="csel" class="inp" style="width:100%"></select></div>
+   <div class="field"><label for="iloan">Proposed new loan (₹ cr)</label><input type="number" id="iloan" class="inp" style="width:100%" min="0" step="50" value="500"></div>
+   <div class="field"><label for="iten">Tenor <output id="oten"></output></label><input type="range" id="iten" min="3" max="15" step="1" value="7"></div>
+   <div class="field"><label for="irate">Interest rate <output id="orate"></output></label><input type="range" id="irate" min="7" max="14" step="0.25" value="9.5"></div>
+   <div class="field"><label for="idscr">Target DSCR <output id="odscr"></output></label><input type="range" id="idscr" min="1.1" max="2" step="0.05" value="1.3"></div>
+   <div class="field"><label for="igr">CFADS growth a year <output id="ogr"></output></label><input type="range" id="igr" min="-10" max="15" step="1" value="0"></div>
+   <div class="field"><label for="imc">Maintenance capex (% of depreciation) <output id="omc"></output></label><input type="range" id="imc" min="0" max="100" step="5" value="50"></div>
+   <button class="btn ghost" id="creset" type="button">Reset to defaults</button>
+  </div>
+  <div>
+   <div class="note">Headroom after the proposed loan</div><div class="big" id="c-big"></div><div style="margin-top:8px" id="c-verdict"></div>
+   <div class="mini" id="c-mini"></div>
+   <div class="grid2e" style="margin-top:18px">
+    <div class="card"><h3>Debt against capacity</h3><p class="cap">₹ cr; the dashed line is cash-verified capacity</p><div class="fig xs" id="f-capbar"></div></div>
+    <div class="card"><h3>From EBITDA to CFADS</h3><p class="cap">Cash available for debt service, ₹ cr</p><div id="c-steps" style="margin-top:6px"></div></div>
+   </div>
+   <div class="card" style="margin-top:18px"><h3 id="c-sched-t">Sculpted repayment</h3><p class="cap">Existing plus proposed debt repaid in step with cash flow: bars are interest and principal, dots are CFADS, ₹ cr</p><div class="fig" id="f-sched"></div><div class="legend"><span><i class="dot" style="background:var(--s1)"></i>Principal</span><span><i class="dot" style="background:var(--s3)"></i>Interest</span><span><i class="dot" style="background:var(--s2)"></i>CFADS</span></div></div>
+   <div class="grid2e" style="margin-top:0">
+    <div class="card"><h3>Outstanding balance</h3><p class="cap">Debt left at each year end, ₹ cr</p><div class="fig xs" id="f-bal"></div></div>
+    <div class="card"><h3>Schedule</h3><p class="cap">₹ cr</p><div class="scroll"><table id="c-tbl"></table></div></div>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<!-- COPILOT -->
+<section id="v-copilot" class="view"><div class="wrap band">
+ <div class="phead"><div><div class="eyebrow">Document intelligence</div><h1>AI Copilot</h1><p class="sub">Ask about any borrower. Answers draw on the computed scores and on annual reports, financial statements or rating reports you upload, with page-level citations you can open.</p></div><button class="btn ghost" id="aiset" type="button">AI settings</button></div>
+ <div class="cw">
+  <div>
+   <div class="card"><h4>Provider</h4><div id="prov" class="note" style="margin-top:6px"></div></div>
+   <div class="card" style="margin-top:12px"><div class="head2"><h4>Chats</h4><button class="btn sm ghost" id="newchat" type="button">New chat</button></div><div id="sessions" style="margin-top:8px"></div></div>
+  </div>
+  <div class="card">
+   <div class="ctrl" style="margin-top:0"><label class="note" for="scope">Scope</label><select id="scope" class="inp"></select><span class="note" id="scopenote"></span></div>
+   <div id="chatlog"></div>
+   <div class="ctrl" id="asks" style="margin:10px 0 0"></div>
+   <form id="chatform"><textarea id="chatin" placeholder="e.g. What did the auditor say about related-party loans? Cite the page." aria-label="Message"></textarea><button class="btn" type="submit">Send</button></form>
+  </div>
+  <div>
+   <div class="card"><h4>Documents</h4><p class="note" style="margin:4px 0 8px">PDF, TXT, CSV or XLSX. Text is extracted in your browser and stays on this device.</p>
+    <div style="display:grid;gap:8px;margin:0 0 8px"><select id="doc-t" class="inp" aria-label="Assign to borrower"></select><select id="doc-k" class="inp" aria-label="Document type"><option>Annual report</option><option>Financial statements</option><option>Rating report</option><option>Other</option></select></div>
+    <label class="drop" id="drop" for="docfile">Drop files here or click to upload<input type="file" id="docfile" multiple accept=".pdf,.txt,.csv,.md,.xlsx,.xls" hidden></label>
+    <div id="doclist"></div></div>
+   <div class="card" style="margin-top:12px"><h4>Evidence viewer</h4><div id="viewer" class="note" style="margin-top:6px">Click a citation to see the exact passage.</div></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- BACKTEST -->
+<section id="v-backtest" class="view"><div class="wrap band">
+ <div class="phead"><div><div class="eyebrow">Validation</div><h1>Backtest on Indian defaults</h1></div></div><div class="insight" style="border-left-color:var(--crit)"><span class="it" id="bt-title"></span><span class="is" id="bt-sub"></span></div>
+ <div class="grid2">
+  <div class="card"><h3>Score in the five years before default</h3><p class="cap">Each grey line is one defaulter scored only on data published before its credit event; the shaded band is the 10th–90th percentile of healthy borrowers</p><div class="fig" id="f-bt"></div><div class="legend"><span><i style="background:var(--crit)"></i>Defaulters, average</span><span><i style="background:var(--mut)"></i>Each defaulter</span><span><i class="dot" style="background:var(--acc2);border:1px solid var(--rule2)"></i>Healthy p10–p90</span></div></div>
+  <div class="card"><h3>Drishti versus single-ratio rules</h3><p class="cap">Share of the nine defaulters flagged, and false alarms on healthy company-years</p><div class="scroll"><table id="bt-cmp"></table></div><p class="note" style="margin-top:10px">Flag rules: Drishti score ≥ 50; Altman Z″ (EM) below 4.35; interest cover below 2.0x.</p><div class="panel" style="margin-top:14px" id="bt-for"></div></div>
+ </div>
+ <div class="card" style="margin-top:22px"><h3>Case library</h3><p class="cap">Credit events verified against rating-agency releases</p><div class="scroll"><table id="bt-cases"></table></div></div>
+</div></section>
+
+<!-- METHOD -->
+<section id="v-method" class="view"><div class="wrap band">
+ <div class="phead"><div><div class="eyebrow">Transparency</div><h1>Method &amp; data</h1></div></div>
+ <p class="sub">Every score on this page is computed live in your browser from the raw annual accounts listed below. Change the data and every chart, table and score recalculates.</p>
+ <div class="card" style="margin-top:22px"><div class="head2"><div><h3>Data and refresh</h3><p class="cap" style="margin:0" id="d-status"></p></div><div class="ctrl" style="margin:0"><button class="btn ghost" id="reload" type="button">Reload published data</button><label class="btn" for="sxfile" style="display:inline-flex;align-items:center">Upload Screener export</label><input type="file" id="sxfile" accept=".xlsx,.xls" hidden><button class="btn ghost" id="resetup" type="button">Reset uploads</button></div></div>
+  <div id="up-msg" style="margin-top:10px"></div><div class="scroll" style="margin-top:10px;max-height:420px;overflow:auto"><table id="d-tbl"></table></div></div>
+ <div class="grid2e">
+  <div class="card"><h3>Credit signals and thresholds</h3><div class="scroll"><table id="m-sig"></table></div></div>
+  <div class="card"><h3>Forensic tests</h3><div class="scroll"><table id="m-for"></table></div><p class="note" style="margin-top:8px">Forensic score = 65% of the weighted average of available tests + 35% of the worst test. Tests without data are left out, never assumed clean.</p></div>
+ </div>
+ <div class="grid2e">
+  <div class="card"><h3>Bands, weights and formulas</h3><div class="scroll"><table id="m-band"></table></div><div id="m-pill" style="margin-top:14px"></div>
+   <p class="note" style="margin-top:12px">CFADS = EBITDA × min(1, 3-yr CFO ÷ 3-yr EBITDA) − maintenance capex. Capacity = Σ<sub>t=1..n</sub> CFADS·(1+g)<sup>t</sup> ÷ DSCR ÷ (1+r)<sup>t</sup>. Sculpted DSCR for total debt D = target DSCR × capacity ÷ D.</p><p class="note" id="m-pd"></p></div>
+  <div class="card"><h3>Where AI is used, and how it is checked</h3><div id="m-ai" class="memo"></div></div>
+ </div>
+ <div class="card" style="margin-top:22px"><h3>Proxies and known distortions</h3><dl class="def" id="m-data"></dl></div>
+</div></section>
+</main>
+<footer><div class="wrap">Drishti is a course prototype on public data (Screener.in annual accounts, rating-agency releases and news). It is a screening aid for credit analysts, not a credit rating or investment advice.</div></footer>
+</div></div>
+
+<div id="tip" role="tooltip"></div>
+<dialog id="dlg"><form method="dialog" id="dlgform">
+ <h3>AI settings</h3>
+ <p class="note">The Copilot runs on Google Gemini with your own API key. The key is saved only in this browser and sent only to Google.</p>
+ <div class="field"><label for="s-key">Gemini API key</label><input id="s-key" class="inp" style="width:100%" type="password" autocomplete="off" placeholder="Paste key"></div>
+ <div class="field"><label for="s-model">Gemini model</label><input id="s-model" class="inp" style="width:100%" value="gemini-2.5-flash"></div>
+ <div class="ctrl"><button class="btn" value="save" type="submit">Save</button><button class="btn ghost" type="button" id="s-test">Test Gemini</button><button class="btn ghost" type="button" id="s-clear">Remove key</button></div>
+ <p class="note" id="s-msg"></p>
+</form></dialog>
+
+<script>
+/* Drishti core engine: every score on the dashboard is computed here, live, from raw Screener inputs.
+   Pure functions, no DOM. Used by the page and by the Node verification script. */
+(function(root){
+const M={
+ asof:'1 Dec 2026',
+ signals:{ // key: [pillar,label,unit,good,bad]
+  icr:['A','Interest coverage (EBITDA / interest)','x',5,1], lev:['A','Gross debt / EBITDA','x',1.5,7], dscr:['A','Cash DSCR proxy: CFO / (interest + debt/7)','x',1.75,0.8],
+  cconv:['B','Cash conversion: 3-yr CFO / 3-yr EBITDA','%',0.8,0.3], accr:['B','Sloan accruals: (PAT − CFO) / avg assets','%',-0.05,0.10],
+  oishare:['B','Other-income dependence: OI / (|EBITDA| + |OI|)','%',0.10,0.50], ddrift:['B','Receivable-days drift vs prior 3-yr avg','days',0,30],
+  mscore:['B','Beneish M-score (5-variable)','',-2.8,-1.5], oab:['B','Other-assets build-up: OA growth − sales growth (2-yr CAGR)','pp',0,30],
+  zem:['C','Altman Z″ (emerging-market)','',5.85,2.5], fscore:['C','Piotroski F-score (0–9)','',7,2],
+  de:['D','Debt / net worth','x',1,4], dgrow:['D','Debt growth minus sales growth (3-yr CAGR)','pp',0,25], fgap:['D','Self-funding gap: 3-yr (CFO + CFI) / assets','%',0,-0.15],
+  prom:['E','Promoter stake change, 2 yrs','pp',0,-15]},
+ pillars:{A:['Debt servicing',0.30],B:['Earnings quality & cash conversion',0.25],C:['Distress models',0.20],D:['Leverage & funding stress',0.15],E:['Ownership & governance',0.10]},
+ forensic:{ // key: [label, unit, good, bad, weight, history?]
+  mscore:['Beneish M-score','',-2.8,-1.5,20,1], accr:['Sloan accruals','%',-0.05,0.10,15,1], cconv:['Cash conversion','%',0.8,0.3,15,1],
+  ddrift:['Receivable-days anomaly','days',0,30,10,1], invdrift:['Inventory-days anomaly','days',0,45,10,1], oab:['Other-assets build-up (related-party / advances proxy)','pp',0,30,10,1],
+  oishare:['Other-income reliance','%',0.10,0.50,5,1], prom:['Promoter stake fall (2 yrs)','pp',0,-15,5,1], pledge:['Promoter pledge','%',0,50,5,0],
+  sflags:['Screener accounting flags','count',0,3,5,0], gov:['Governance, auditor & regulatory evidence','sev',0,100,15,0]},
+ covenants:[['lev','Debt / EBITDA',4,'max'],['icr','Interest coverage',2.5,'min'],['dscr','Cash DSCR (proxy)',1.25,'min'],['tol','TOL / TNW',3,'max'],['cr','Current ratio (proxy)',1.1,'min']],
+ actions:{Low:'Renew / sanction on standard terms',Moderate:'Sanction with tighter covenants',High:'Watchlist — monthly monitoring (SMA-style)',Severe:'Red-flag — forensic review / exit plan'},
+ fbands:{Low:'Clean',Moderate:'Watch',High:'Elevated',Severe:'High'},
+ cap:{rate:0.095,ten:7,dscr:1.30,gr:0,mc:0.5},
+ controls:['ULTRACEMCO','ASIANPAINT','APOLLOHOSP','DIXON','BHARATFORG','TATAPOWER','JSWSTEEL','TATASTEEL','BIOCON'],
+ sevPts:{severe:100,moderate:60,low:30,none:0}
+};
+const SFLAG=/capitali[sz]ing the interest|contingent liabilit|tax rate seems low|high debtors|cost of borrowing seems high/i;
+const nz=v=>v!==null&&v!==undefined&&!(typeof v==='number'&&isNaN(v));
+const g=(c,k,y)=>{const s=c.fin[k];if(!s)return null;const v=s[String(y)];return nz(v)?v:null};
+const lin=(x,good,bad)=>{if(!nz(x)||!isFinite(x))return x===Infinity||x===-Infinity?(((x>0)===(bad>good))?100:0):null;const t=(x-good)/(bad-good);return Math.max(0,Math.min(1,t))*100};
+const clip=(x,lo=0.3,hi=3)=>Math.max(lo,Math.min(hi,x));
+const sum=a=>a.reduce((p,q)=>p+q,0), mean=a=>sum(a)/a.length;
+const nw=(c,y)=>{const a=g(c,'EQCAP',y),b=g(c,'RES',y);return a===null||b===null?null:a+b};
+const truthy=v=>nz(v)&&v!==0;
+
+function beneish5(c,y){
+ for(const k of ['SALES','EBITDA','DD','OA','FA','TA','DEP'])if(g(c,k,y)===null||g(c,k,y-1)===null)return null;
+ const S1=g(c,'SALES',y),S0=g(c,'SALES',y-1);if(S0<=0||S1<=0)return null;
+ const dd1=g(c,'DD',y),dd0=g(c,'DD',y-1);const DSRI=clip(dd0>0?dd1/dd0:1);
+ const m1=g(c,'EBITDA',y)/S1,m0=g(c,'EBITDA',y-1)/S0;const GMI=(m1>0&&m0>0)?clip(m0/m1):((m1<=0&&0<m0)?1.5:1);
+ const soft=k=>1-(g(c,'OA',k)+g(c,'FA',k))/g(c,'TA',k);const a1=soft(y),a0=soft(y-1);const AQI=a0>0.01?clip(a1/a0):1;
+ const SGI=clip(S1/S0);const dr=k=>{const d=g(c,'DEP',k),f=g(c,'FA',k);return(d+f)>0?d/(d+f):null};const r1=dr(y),r0=dr(y-1);
+ const DEPI=(truthy(r1)&&truthy(r0))?clip(r0/r1):1;
+ return {m:-6.065+0.823*DSRI+0.906*GMI+0.593*AQI+0.717*SGI+0.107*DEPI,parts:{DSRI,GMI,AQI,SGI,DEPI}};
+}
+function altman(c,y){
+ const TA=g(c,'TA',y),OA=g(c,'OA',y),OL=g(c,'OL',y),RES=g(c,'RES',y),PBT=g(c,'PBT',y),I=g(c,'INT',y),D=g(c,'DEBT',y),N=nw(c,y);
+ if([TA,OA,OL,RES,PBT,I,D,N].some(v=>v===null)||TA<=0)return null;
+ const liab=D+OL;return 3.25+6.56*(OA-OL)/TA+3.26*RES/TA+6.72*(PBT+I)/TA+1.05*(liab>0?N/liab:5);
+}
+function piotroski(c,y){
+ for(const k of ['NP','TA','CFO','DEBT','OA','OL','EQCAP','EBITDA','SALES'])if(g(c,k,y)===null||g(c,k,y-1)===null)return null;
+ const TA1=g(c,'TA',y),TA0=g(c,'TA',y-1),r1=g(c,'NP',y)/TA1,r0=g(c,'NP',y-1)/TA0;let f=0;
+ f+=r1>0;f+=g(c,'CFO',y)>0;f+=r1>r0;f+=g(c,'CFO',y)>g(c,'NP',y);f+=g(c,'DEBT',y)/TA1<g(c,'DEBT',y-1)/TA0;
+ const cr=k=>g(c,'OL',k)===0?0:g(c,'OA',k)/g(c,'OL',k);f+=cr(y)>cr(y-1);f+=g(c,'EQCAP',y)<=g(c,'EQCAP',y-1)*1.02;
+ const S1=g(c,'SALES',y),S0=g(c,'SALES',y-1);if(S1>0&&S0>0){f+=g(c,'EBITDA',y)/S1>g(c,'EBITDA',y-1)/S0;f+=S1/TA1>S0/TA0}
+ return f;
+}
+function signals(c,y){
+ const v={},E=g(c,'EBITDA',y),I=g(c,'INT',y),D=g(c,'DEBT',y),CFO=g(c,'CFO',y),TA=g(c,'TA',y);
+ if(E!==null&&I!==null)v.icr=I<=0.5?50:E/I;
+ if(D!==null&&E!==null)v.lev=D<=1?0:(E<=0?99:D/E);
+ if(CFO!==null&&I!==null&&D!==null){const ds=I+D/7;v.dscr=ds<=0.5?9.9:CFO/ds}
+ const ys=[y-2,y-1,y],cf=ys.map(k=>g(c,'CFO',k)),eb=ys.map(k=>g(c,'EBITDA',k));
+ if([...cf,...eb].every(nz)){const se=sum(eb);v.cconv=se>0?sum(cf)/se:(sum(cf)<=0?-1:0.5)}
+ const NP=g(c,'NP',y),TA0=g(c,'TA',y-1);
+ if(NP!==null&&CFO!==null&&truthy(TA)){const avg=truthy(TA0)?(TA+TA0)/2:TA;v.accr=(NP-CFO)/avg}
+ const OI=g(c,'OI',y);if(OI!==null&&E!==null&&(Math.abs(E)+Math.abs(OI))>0)v.oishare=Math.max(OI,0)/(Math.abs(E)+Math.abs(OI));
+ const dd=g(c,'DD',y),prev=[y-3,y-2,y-1].map(k=>g(c,'DD',k)).filter(nz);if(dd!==null&&prev.length>=2)v.ddrift=dd-mean(prev);
+ const b=beneish5(c,y);if(b){v.mscore=b.m;v._beneish=b.parts}
+ const oa=g(c,'OA',y),oa2=g(c,'OA',y-2),S0=g(c,'SALES',y),S2=g(c,'SALES',y-2);
+ if([oa,oa2,S0,S2].every(nz)&&Math.min(oa,oa2,S0,S2)>0)v.oab=(Math.pow(oa/oa2,0.5)-1)*100-(Math.pow(S0/S2,0.5)-1)*100;
+ const z=altman(c,y);if(z!==null)v.zem=z;
+ const f=piotroski(c,y);if(f!==null)v.fscore=f;
+ const N=nw(c,y);if(D!==null&&N!==null)v.de=N<=0?9.9:D/N;
+ const D3=g(c,'DEBT',y-3),S3=g(c,'SALES',y-3);
+ const material=(D!==null&&E!==null&&E>0&&D/E>=1)||(E!==null&&E<=0);
+ if(material&&D!==null&&truthy(D3)&&truthy(S0)&&truthy(S3)&&D3>0&&S3>0&&S0>0)v.dgrow=(Math.pow(Math.max(D,1)/D3,1/3)-1)*100-(Math.pow(S0/S3,1/3)-1)*100;
+ const ci=ys.map(k=>g(c,'CFI',k));if([...cf,...ci].every(nz)&&truthy(TA))v.fgap=(sum(cf)+sum(ci))/TA;
+ const p=g(c,'PROM',y),p2=g(c,'PROM',y-2);if(p!==null&&p2!==null)v.prom=p-p2;
+ const iv=g(c,'INVD',y),ip=[y-3,y-2,y-1].map(k=>g(c,'INVD',k)).filter(nz);if(iv!==null&&ip.length>=2)v.invdrift=iv-mean(ip);
+ return v;
+}
+function scoreYear(c,y){
+ const sig=signals(c,y),det={};
+ for(const[k,[p,,,good,bad]]of Object.entries(M.signals))if(k in sig){const r=lin(sig[k],good,bad);if(r!==null)det[k]={value:sig[k],risk:r,pillar:p}}
+ const pill={};for(const p in M.pillars){const rs=Object.values(det).filter(d=>d.pillar===p).map(d=>d.risk);pill[p]=rs.length?0.5*mean(rs)+0.5*Math.max(...rs):null}
+ const avail=Object.keys(M.pillars).filter(p=>pill[p]!==null),tot=sum(avail.map(p=>M.pillars[p][1]));
+ if(tot<0.6-1e-9||Object.keys(det).length<6)return null;
+ const base=sum(avail.map(p=>pill[p]*M.pillars[p][1]))/tot;
+ for(const p of avail){const ks=Object.keys(det).filter(k=>det[k].pillar===p);let kmax=ks[0];for(const k of ks)if(det[k].risk>det[kmax].risk)kmax=k;
+  for(const k of ks)det[k].contrib=(0.5*det[k].risk/ks.length+(k===kmax?0.5*det[k].risk:0))*M.pillars[p][1]/tot}
+ return{base,pillars:pill,signals:det,raw:sig};
+}
+const band=x=>x<30?'Low':x<50?'Moderate':x<70?'High':'Severe';
+function covenants(c,y){const s=signals(c,y),N=nw(c,y),D=g(c,'DEBT',y),OL=g(c,'OL',y);
+ return{lev:s.lev??null,icr:s.icr??null,dscr:s.dscr??null,tol:N===null?null:(N<=0?9.9:((D||0)+(OL||0))/N),cr:(g(c,'OA',y)!==null&&truthy(OL))?g(c,'OA',y)/OL:null}}
+function capInputs(c,y){const E=g(c,'EBITDA',y)||0,cf=[y-2,y-1,y].map(k=>g(c,'CFO',k)),eb=[y-2,y-1,y].map(k=>g(c,'EBITDA',k));
+ let conv;if([...cf,...eb].every(nz)&&sum(eb)>0)conv=Math.max(0,Math.min(1,sum(cf)/sum(eb)));else conv=E<=0?0:0.5;
+ return{ebitda:E,cash_conv:conv,dep:g(c,'DEP',y)||0,debt:g(c,'DEBT',y)||0,interest:g(c,'INT',y)||0}}
+function sizeDebt(ci,o){ // o: {loan,ten,rate(fraction),dscr,gr(fraction),mc(fraction)}
+ const cv=Math.max(0,ci.ebitda*ci.cash_conv),maint=o.mc*ci.dep,cfads=Math.max(0,cv-maint),cf=[];let cap=0;
+ for(let i=1;i<=o.ten;i++){const x=cfads*Math.pow(1+o.gr,i);cf.push(x);cap+=x/o.dscr/Math.pow(1+o.rate,i)}
+ const tot=ci.debt+(o.loan||0),dscrS=tot>0?(cap>0?o.dscr*cap/tot:0):null;let bal=tot;
+ const sch=cf.map((x,i)=>{const ds=cap>0?x/o.dscr*tot/cap:0,int=bal*o.rate,pr=Math.max(0,ds-int),open=bal;bal-=pr;return{y:i+1,open,ds,int,pr,close:bal,cf:x,dscr:ds>0?x/ds:null}});
+ return{cv,maint,cfads,cap,tot,head:cap-tot,headBefore:cap-ci.debt,maxNew:Math.max(0,cap-ci.debt),dscrS,lev:ci.ebitda>0?tot/ci.ebitda:null,icr:(ci.interest+(o.loan||0)*o.rate)>0?ci.ebitda/(ci.interest+(o.loan||0)*o.rate):null,sch}}
+
+function forensicYear(c,y,sc,latest,docEv){
+ const raw=sc?sc.raw:signals(c,y),comp={};
+ for(const[k,[label,unit,good,bad,w,hist]]of Object.entries(M.forensic)){
+  let v=null,ev=null,status='ok';
+  if(k==='pledge'){if(!latest)continue;v=c.pledge;if(v===null){status='gap';ev='Pledge not disclosed in Screener flags; verify in the latest shareholding filing'}}
+  else if(k==='sflags'){if(!latest)continue;const f=(c.flags||[]).filter(x=>SFLAG.test(x));v=f.length;ev=f.length?f.join(' | '):'None of the accounting flags appear on Screener'}
+  else if(k==='gov'){if(!latest)continue;const items=[...(c.events||[]).filter(e=>e.kind!=='positive').map(e=>({sev:e.kind,t:e.title,src:e.src})),...(docEv||[]).filter(e=>e.verified&&e.severity!=='none').map(e=>({sev:e.severity,t:e.finding,src:e.doc+' p.'+e.page}))];
+   if(!items.length&&!(c.events||[]).length&&!(docEv||[]).length){status='gap';ev='Not yet reviewed: upload the annual report in AI Copilot to extract auditor and related-party evidence'}
+   else{v=items.length?Math.max(...items.map(i=>M.sevPts[i.sev]||0)):0;ev=items.length?items.map(i=>i.t).join(' | '):'No adverse item found in the evidence reviewed'}}
+  else{v=raw[k]??null;if(v===null)status='gap'}
+  const r=status==='ok'?lin(v,good,bad):null;comp[k]={value:v,risk:r,weight:w,status,evidence:ev};
+ }
+ const ok=Object.values(comp).filter(x=>x.risk!==null);if(ok.length<3)return null;
+ const wavg=sum(ok.map(x=>x.risk*x.weight))/sum(ok.map(x=>x.weight)),mx=Math.max(...ok.map(x=>x.risk));
+ return{score:0.65*wavg+0.35*mx,comp,coverage:ok.length/Object.values(comp).length};
+}
+function calibrate(X,Y){let a=-6,b=0.08;const n=X.length;
+ for(let it=0;it<20000;it++){let ga=0,gb=0;for(let i=0;i<n;i++){const p=1/(1+Math.exp(-(a+b*X[i])));ga+=p-Y[i];gb+=(p-Y[i])*X[i]}ga/=n;gb=gb/n+1e-4*b;a-=0.05*ga;b-=0.0005*gb}
+ return{a,b,n,positives:Y.reduce((p,q)=>p+q,0)}}
+function median(a){const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+
+function compute(data,opts={}){
+ const docEv=opts.docEvidence||{};
+ const comps=data.companies;
+ for(const c of comps){c.scores={};c.cov={};c.forensicHist={};
+  for(const y of c.years){const sc=scoreYear(c,y);if(sc){c.scores[y]=sc;const fz=forensicYear(c,y,sc,false);if(fz)c.forensicHist[y]=fz.score}c.cov[y]=covenants(c,y)}}
+ const live=comps.filter(c=>c.group==='live'),cases=comps.filter(c=>c.group==='case');
+ for(const c of comps){let ys=Object.keys(c.scores).map(Number).sort((a,b)=>a-b);if(c.group==='case')ys=ys.filter(y=>y<c.event.fy);if(!ys.length){c.L=null;continue}
+  const ly=ys[ys.length-1],sc=c.scores[ly],evs=c.group==='live'?(c.events||[]):[],adj=sum(evs.map(e=>e.pts)),fin=Math.max(0,Math.min(100,sc.base+adj));
+  const ci=capInputs(c,ly),sz=sizeDebt(ci,{loan:0,...M.cap});
+  const fz=c.group==='live'?forensicYear(c,ly,sc,true,docEv[c.ticker]):null;
+  c.L={fy:ly,base:sc.base,sc,events:evs,overlay:adj,final:fin,band:band(fin),action:M.actions[band(fin)],prev:c.scores[ly-1]?c.scores[ly-1].base:null,cap:ci,size:sz,cov:c.cov[ly],forensic:fz,
+   breaches:M.covenants.filter(([k,,t,d])=>{const v=c.cov[ly][k];return v!==null&&(d==='max'?v>t:v<t)}).length}}
+ // backtest
+ const bt={cases:[],controls:[]};
+ for(const c of cases){const ev=c.event.fy,path={},z={},icr={},fpath={};
+  for(let k=1;k<=5;k++){const s=c.scores[ev-k];if(s){path['T-'+k]=s.base;fpath['T-'+k]=c.forensicHist[ev-k]??null;if(k<=3){z['T-'+k]=s.signals.zem?.value??null;icr['T-'+k]=s.signals.icr?.value??null}}}
+  bt.cases.push({ticker:c.ticker,name:c.name,event_fy:ev,event:c.event.text,src:c.event.src,path,z,icr,fpath})}
+ for(const c of comps)if(M.controls.includes(c.ticker))for(const[y,s]of Object.entries(c.scores))bt.controls.push({ticker:c.ticker,fy:+y,base:s.base,z:s.signals.zem?.value??null,icr:s.signals.icr?.value??null,f:c.forensicHist[y]??null});
+ const hit=(k,f,ok)=>{const v=bt.cases.map(f).filter(x=>x!==null&&x!==undefined);return[v.filter(ok).length,v.length]};
+ const S={};for(const k of['T-1','T-2','T-3']){S['d'+k]=hit(k,cs=>cs.path[k]??null,x=>x>=50);S['z'+k]=hit(k,cs=>cs.z[k]??null,x=>x<4.35);S['i'+k]=hit(k,cs=>cs.icr[k]??null,x=>x<2)}
+ S.dfp=[bt.controls.filter(r=>r.base>=50).length,bt.controls.length];
+ S.zfp=[bt.controls.filter(r=>r.z!==null&&r.z<4.35).length,bt.controls.filter(r=>r.z!==null).length];
+ S.ifp=[bt.controls.filter(r=>r.icr!==null&&r.icr<2).length,bt.controls.filter(r=>r.icr!==null).length];
+ S.mean_case={};for(const k of['T-5','T-4','T-3','T-2','T-1']){const v=bt.cases.map(cs=>cs.path[k]).filter(nz);if(v.length)S.mean_case[k]=mean(v)}
+ const cb=bt.controls.map(r=>r.base).sort((a,b)=>a-b);S.p10=cb[Math.floor(0.1*(cb.length-1))];S.p90=cb[Math.floor(0.9*(cb.length-1))];S.mean_ctrl=mean(cb);
+ const fc=bt.cases.map(cs=>cs.fpath['T-1']).filter(nz),fh=bt.controls.map(r=>r.f).filter(nz);S.f_case=fc.length?mean(fc):null;S.f_ctrl=fh.length?mean(fh):null;
+ bt.summary=S;
+ // calibration
+ const X=[],Y=[];for(const c of comps)for(const[y,s]of Object.entries(c.scores)){const yy=+y;if(c.group==='case'){if(yy>=c.event.fy)continue;X.push(s.base);Y.push(yy===c.event.fy-1?1:0)}else{X.push(s.base);Y.push(0)}}
+ bt.cal=calibrate(X,Y);
+ for(const c of live)if(c.L)c.L.pd=1/(1+Math.exp(-(bt.cal.a+bt.cal.b*c.L.final)));
+ // peer anomaly on forensic metrics (robust z, risky direction only)
+ const AK=[['accr',1],['cconv',-1],['ddrift',1],['invdrift',1],['oab',1],['oishare',1],['mscore',1]];
+ const stats={};for(const[k]of AK){const v=live.filter(c=>c.L&&nz(c.L.sc.raw[k])).map(c=>c.L.sc.raw[k]);if(v.length<8)continue;const md=median(v),mad=median(v.map(x=>Math.abs(x-md)))*1.4826||1e-9;stats[k]={md,mad}}
+ for(const c of live){if(!c.L)continue;const zs=[];for(const[k,dir]of AK){if(!stats[k]||!nz(c.L.sc.raw[k]))continue;const zz=dir*(c.L.sc.raw[k]-stats[k].md)/stats[k].mad;zs.push({k,z:zz})}
+  zs.sort((a,b)=>b.z-a.z);const top=zs.slice(0,2).filter(x=>x.z>0);c.L.anomaly={index:top.length?mean(top.map(x=>Math.min(x.z,10))):0,drivers:zs.filter(x=>x.z>=3).map(x=>x.k),z:Object.fromEntries(zs.map(x=>[x.k,x.z]))};c.L.anomaly.flag=c.L.anomaly.index>=3}
+ return{meta:M,companies:comps,live,cases,backtest:bt,stats};
+}
+const api={M,signals,scoreYear,forensicYear,covenants,capInputs,sizeDebt,compute,band,lin,beneish5,altman,piotroski};
+if(typeof module!=='undefined')module.exports=api;else root.DrishtiCore=api;
+})(this);
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=(v,d=0)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cr=v=>v==null?'—':'₹'+inr(v)+' cr';
+const safeUrl=u=>/^https:\/\//.test(u||'')?esc(u):'#';
+const BANDS=['Low','Moderate','High','Severe'];
+const BC={Low:'var(--good)',Moderate:'var(--warn)',High:'var(--ser)',Severe:'var(--crit)'};
+const bandOf=x=>x<30?'Low':x<50?'Moderate':x<70?'High':'Severe';
+const chip=(b,t)=>`<span class="chip ${b}"><i></i>${esc(t||b)}</span>`;
+const riskCol=r=>r==null?'#e9edf0':r>=70?'#dc3c3d':r>=50?'#f18a59':r>=30?'#f5c451':r>=10?'#b9dfc0':'#e3f3e6';
+const st=(kind,msg)=>`<div class="state ${kind==='err'?'err':''}">${kind==='load'?'<span class="spin"></span>':''}${esc(msg)}</div>`;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const Core=window.DrishtiCore,M=Core.M;
+const SHORT={icr:'Interest cover',lev:'Debt / EBITDA',dscr:'Cash DSCR',cconv:'Cash conversion',accr:'Accruals',oishare:'Other-income reliance',ddrift:'Receivable-days drift',mscore:'Beneish M',oab:'Other-assets build-up',zem:'Altman Z″',fscore:'Piotroski F',de:'Debt / net worth',dgrow:'Debt outgrowing sales',fgap:'Self-funding gap',prom:'Promoter stake change',invdrift:'Inventory-days drift',pledge:'Promoter pledge',sflags:'Screener flags',gov:'Governance evidence'};
+const FSHORT={mscore:'Beneish M',accr:'Accruals',cconv:'Cash conv.',ddrift:'Debtor days',invdrift:'Inventory days',oab:'Other assets',oishare:'Other income',prom:'Promoter stake',pledge:'Pledge',sflags:'Screener flags',gov:'Governance'};
+const unitOf=k=>(M.signals[k]||M.forensic[k]||[])[M.signals[k]?2:1];
+function fmt(k,v){if(v==null)return'—';const u=unitOf(k);
+ if(k==='lev'&&v>=99)return'neg. EBITDA';if(k==='de'&&v>=9.9)return'neg. net worth';if(k==='cconv'&&v<=-1)return'neg. EBITDA';if(k==='icr'&&v>=50)return'n.m.';
+ if(k==='gov')return v>=100?'severe':v>=60?'moderate':v>=30?'low':'none';if(k==='sflags')return inr(v,0);if(k==='pledge')return inr(v,1)+'%';
+ if(u==='%')return inr(v*100,0)+'%';if(u==='x')return inr(v,2)+'x';if(u==='pp')return(v>0?'+':'')+inr(v,1)+' pp';if(u==='days')return(v>0?'+':'')+inr(v,0)+' d';return inr(v,2)}
+let RAW=null,R=null,BYT={},LIVE=[],state={sel:LS.get('drishti-sel','IDEA'),wl:'all',q:'',sort:'score',dir:-1,evtab:'fin'};
+let DOCEV=LS.get('drishti-docev',{});
+
+/* tooltip */
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}
+ tip.textContent=t.getAttribute('data-tip');tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'});
+
+/* charts */
+const figs=new Map(),ro=new ResizeObserver(es=>{for(const e of es){const f=figs.get(e.target);if(f)f()}});
+function fig(id,fn){const el=document.getElementById(id);if(!el)return;let s=el.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');el.appendChild(s)}
+ const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(W<80||H<40)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);try{s.innerHTML=fn(W,H)}catch(err){s.innerHTML=`<text x="10" y="20">Chart error: ${esc(err.message)}</text>`}};figs.set(el,draw);ro.observe(el);draw()}
+function nice(lo,hi,n=4){if(lo===hi)hi=lo+1;const sp=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(sp))),stp=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=sp);const a=Math.floor(lo/stp)*stp,b=Math.ceil(hi/stp)*stp,t=[];for(let v=a;v<=b+stp/2;v+=stp)t.push(+v.toFixed(6));return t}
+const kfmt=v=>Math.abs(v)>=1e5?inr(v/1e5,1)+'L':Math.abs(v)>=1e3?inr(v/1e3,0)+'k':inr(v,0);
+function lineChart(W,H,xs,series,o={}){
+ const m={l:46,r:o.r??14,t:12,b:24},all=series.flatMap(s=>s.v.filter(v=>v!=null));if(!all.length)return`<text x="${W/2}" y="${H/2}" text-anchor="middle">No data for this chart</text>`;
+ let lo=o.yMin??Math.min(0,...all),hi=o.yMax??Math.max(...all,1);if(o.yMin==null&&lo<0&&-lo<1e-6*Math.abs(hi))lo=0;const ticks=o.yMin!=null?[o.yMin,(o.yMin+o.yMax)/2,o.yMax]:nice(lo,hi);lo=ticks[0];hi=ticks[ticks.length-1];
+ const X=i=>m.l+(xs.length<2?0:i*(W-m.l-m.r)/(xs.length-1)),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);let g='';
+ if(o.bands)for(const b of o.bands)g+=`<rect x="${m.l}" width="${Math.max(0,W-m.l-m.r)}" y="${Y(b[1])}" height="${Math.max(0,Y(b[0])-Y(b[1]))}" fill="${b[2]}" opacity="${b[3]??.12}"/>`;
+ const tbig=Math.max(...ticks.map(Math.abs)),tf=t=>tbig>=1e5?inr(t/1e5,1)+'L':kfmt(t);for(const t of ticks)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t===0?'#9aa6ae':'var(--rule)'}"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${o.fy?o.fy(t):tf(t)}</text>`;
+ const stp=W<520?Math.ceil(xs.length/5):Math.ceil(xs.length/9);xs.forEach((x,i)=>{if((i%stp===0&&xs.length-1-i>=stp)||i===xs.length-1)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(x)}</text>`});
+ for(const s of series){let d='',pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i)+' '+Y(v);pen=true});
+  g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="5 4"':''}/>`;
+  s.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${s.r??3}" fill="${s.c}" stroke="#fff" stroke-width="1.5"/><circle cx="${X(i)}" cy="${Y(v)}" r="11" fill="transparent" data-tip="${esc(s.n+' · '+xs[i]+'\n'+(o.ft?o.ft(v):inr(v,0)))}"/>`})}
+ return g}
+function gauge(W,H,val,med,bands){const cx=W/2,cy=H-30,R=Math.min(W/2-10,H-44),r=R-16,P=(v,rr)=>{const a=Math.PI*(1-v/100);return[cx+rr*Math.cos(a),cy-rr*Math.sin(a)]};let g='';
+ bands.forEach(([a,b,col,n])=>{const[x1,y1]=P(a+.5,R),[x2,y2]=P(b-.5,R),[x3,y3]=P(b-.5,r),[x4,y4]=P(a+.5,r);g+=`<path d="M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 0 0 ${x4} ${y4}Z" fill="${col}" data-tip="${n}: ${a}–${b}"/>`});
+ if(val!=null){const[nx,ny]=P(val,r-8);g+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--ink)"/>`}
+ if(med!=null){const[mx,my]=P(med,R+6);g+=`<circle cx="${mx}" cy="${my}" r="4" fill="#fff" stroke="var(--ink)" stroke-width="2" data-tip="Portfolio median ${inr(med,0)}"/>`}
+ return g+`<text x="${cx}" y="${cy+26}" text-anchor="middle" style="font:700 28px Inter,sans-serif;fill:var(--ink)">${val==null?'—':inr(val,0)}</text>`}
+const CB=[[0,30,'var(--good)','Low'],[30,50,'var(--warn)','Moderate'],[50,70,'var(--ser)','High'],[70,100,'var(--crit)','Severe']];
+const FB=[[0,30,'var(--good)','Clean'],[30,50,'var(--warn)','Watch'],[50,70,'var(--ser)','Elevated'],[70,100,'var(--crit)','High']];
+
+/* routing */
+const VIEWS=['portfolio','forensic','borrower','capacity','copilot','backtest','method'];
+function nav(){const h=(location.hash||'#portfolio').slice(1),v=VIEWS.includes(h)?h:'portfolio';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ $$('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v){a.setAttribute('aria-current','page');$('#crumb').textContent=a.textContent}else a.removeAttribute('aria-current')});requestAnimationFrame(()=>figs.forEach(f=>f()))}
+addEventListener('hashchange',()=>{nav();scrollTo(0,0)});
+
+/* data load */
+async function loadData(bust){const inline=document.getElementById('inline-data');if(inline&&!bust)return JSON.parse(inline.textContent);
+ const r=await fetch('data.json'+(bust?'?ts='+Date.now():''),{cache:bust?'no-store':'default'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function applyUploads(d){const up=LS.get('drishti-uploads',{});for(const[t,u]of Object.entries(up)){let c=d.companies.find(x=>x.ticker===t);
+ if(!c){c={ticker:t,name:u.name,sector:u.sector||'Other (uploaded)',group:'live',basis:'Consolidated',mcap:null,flags:[],pledge:null,events:[],src:'#'};d.companies.push(c)}
+ c.fin={...c.fin,...u.fin};c.years=[...new Set([...(c.years||[]),...u.years])].sort();c.uploaded=u.at}return d}
+function recompute(){const d=applyUploads(JSON.parse(JSON.stringify(RAW)));R=Core.compute(d,{docEvidence:DOCEV});BYT={};for(const c of R.companies)BYT[c.ticker]=c;
+ LIVE=R.live.filter(c=>c.L);for(const c of LIVE){const sig=c.L.sc.signals;c.top=Object.keys(sig).sort((a,b)=>sig[b].contrib-sig[a].contrib)[0]}
+ if(!BYT[state.sel]||!BYT[state.sel].L||BYT[state.sel].group!=='live')state.sel=LIVE[0].ticker;renderAll()}
+async function boot(){try{RAW=await loadData(false);$('#boot').remove();recompute();selects();aiInit();nav()}catch(e){$('#boot').innerHTML=st('err','Could not load the borrower data ('+e.message+'). Reload the page; if it persists, the data file is missing.')}}
+function renderAll(){portfolio();forensic();borrower();cap();backtest();method();docsRender()}
+function selects(){const opts=[...LIVE].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${esc(c.ticker)}">${esc(c.name)}</option>`).join('');
+ $('#bsel').innerHTML=opts;$('#csel').innerHTML=opts;$('#doc-t').innerHTML=opts;$('#scope').innerHTML='<option value="">All borrowers</option>'+opts;
+ $('#jump').innerHTML='<option value="">Jump to a borrower…</option>'+opts;$('#jump').onchange=()=>{const t=$('#jump').value;$('#jump').value='';if(t)openB(t)};
+ $('#bsel').value=state.sel;$('#csel').value=state.sel;$('#doc-t').value=state.sel;$('#scope').value=state.sel;
+ $('#bsel').onchange=()=>openB($('#bsel').value,false);$('#csel').onchange=()=>{state.sel=$('#csel').value;cap()}}
+function openB(t,go=true){state.sel=t;LS.set('drishti-sel',t);['#bsel','#csel','#doc-t','#scope'].forEach(s=>{if($(s))$(s).value=t});borrower();cap();if(go)location.hash='borrower'}
+
+/* ============ PORTFOLIO ============ */
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:null};
+function actionsList(){const out=[];const recent=e=>/2026/.test(e.date);
+ for(const c of LIVE){const L=c.L,f=L.forensic?.score;
+  if(L.band==='Severe')out.push({c,p:1,lab:'Red-flag',col:'var(--crit)',why:`Score ${inr(L.final,0)}; top trigger ${SHORT[c.top].toLowerCase()}`});
+  else if(L.band==='High')out.push({c,p:2,lab:'Watchlist',col:'var(--ser)',why:`Score ${inr(L.final,0)}; ${L.breaches} of 5 covenants breached`});
+  if(L.band!=='Severe'&&L.band!=='High'&&L.breaches>=3)out.push({c,p:3,lab:'Covenants',col:'#9b5c00',why:`${L.breaches} of 5 covenants breached at FY${String(L.fy).slice(2)}`});
+  if(f!=null&&f>=50&&L.band!=='Severe')out.push({c,p:3,lab:'Forensic',col:'var(--s4)',why:`Forensic score ${inr(f,0)}: ${Object.entries(L.forensic.comp).filter(([,x])=>x.risk>=70).map(([k])=>FSHORT[k]).join(', ')||'several mid-level flags'}`});
+  for(const e of L.events)if(e.kind==='severe'&&recent(e)&&L.band!=='Severe')out.push({c,p:2,lab:'News',col:'var(--crit)',why:e.title})}
+ return out.sort((a,b)=>a.p-b.p||b.c.L.final-a.c.L.final)}
+function portfolio(){
+ const tot=LIVE.reduce((a,c)=>a+c.L.cap.debt,0),by=b=>LIVE.filter(c=>c.L.band===b),hs=LIVE.filter(c=>['High','Severe'].includes(c.L.band)),hsD=hs.reduce((a,c)=>a+c.L.cap.debt,0);
+ const fa=LIVE.filter(c=>(c.L.forensic?.score??0)>=50),br3=LIVE.filter(c=>c.L.breaches>=3),short=LIVE.filter(c=>c.L.size.head<0),fy26=LIVE.filter(c=>c.L.fy===2026).length;
+ $('#p-title').textContent=`${hs.length} of ${LIVE.length} borrowers need watchlist action, carrying ${Math.round(hsD/tot*100)}% of portfolio borrowings`;
+ $('#p-sub').textContent=`Drishti scores ${LIVE.length} listed Indian non-financial borrowers across ${new Set(LIVE.map(c=>c.sector)).size} sectors on their latest annual accounts, adjusts for dated news events, and runs ${Object.keys(M.forensic).length} forensic tests alongside. ${by('Severe').length} sit in the Severe band; ${fa.length} show elevated forensic risk.`;
+ const k=[[hs.length,'High or Severe borrowers',`${by('Severe').length} Severe · ${by('High').length} High`,1],[inr(hsD),'₹ cr borrowings at risk',`${Math.round(hsD/tot*100)}% of ₹${inr(tot/1e5,1)} lakh cr`,0],[br3.length,'breach 3+ of 5 covenants','Debt/EBITDA, ICR, DSCR, TOL/TNW, CR',br3.length>0],[fa.length,'forensic alerts (score ≥ 50)',`${LIVE.filter(c=>(c.L.sc.raw.mscore??-9)>-2.22).length} in Beneish manipulation zone`,fa.length>0],[short.length,'owe more than cash-verified capacity','7 yrs, 9.5%, 1.30x DSCR',0],[`${fy26}/${LIVE.length}`,'on FY26 accounts','rest on FY25; see Method & data',0]];
+ $('#p-kpis').innerHTML=k.map(([n,l,d,a])=>`<div class="kpi ${a?'alert':''}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div><div class="d">${esc(d)}</div></div>`).join('');
+ const acts=actionsList();$('#act-count').textContent=acts.length+' items';
+ $('#actions').innerHTML=acts.length?acts.slice(0,9).map(a=>`<div class="act"><span class="prio" style="background:${a.col}">${a.lab}</span><div><b>${esc(a.c.name)}</b> <span class="note">${esc(a.c.sector)}</span><div class="why">${esc(a.why)}</div></div><button class="btn sm ghost" type="button" data-t="${esc(a.c.ticker)}">Open</button></div>`).join('')+(acts.length>9?`<p class="note">${acts.length-9} more in the watchlists below.</p>`:''):st('','Nothing needs action today.');
+ $('#actions').querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>openB(b.dataset.t));
+ $('#band-tbl').innerHTML=`<thead><tr><th>Band</th><th class="n">Borrowers</th><th class="n">Share of borrowings</th></tr></thead><tbody>`+BANDS.map(b=>{const L=by(b),s=L.reduce((a,c)=>a+c.L.cap.debt,0);return`<tr><td>${chip(b)}</td><td class="n">${L.length}</td><td class="n">${inr(s/tot*100,0)}%</td></tr>`}).join('')+'</tbody>';
+ fig('f-donut',(W,H)=>{const cx=W/2,cy=H/2,R=Math.min(W,H)/2-6,r=R*.62;let a0=-Math.PI/2,g='';const n=LIVE.length;
+  for(const b of BANDS){const L=by(b);if(!L.length)continue;const a1=a0+L.length/n*2*Math.PI,gp=.02,p=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)],big=a1-a0>Math.PI?1:0;const[x1,y1]=p(a0+gp,R),[x2,y2]=p(a1-gp,R),[x3,y3]=p(a1-gp,r),[x4,y4]=p(a0+gp,r);
+   g+=`<path d="M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${big} 0 ${x4} ${y4}Z" fill="${BC[b]}" data-tip="${esc(b+': '+L.length+' borrowers\n'+L.map(c=>c.name).join(', '))}"/>`;a0=a1}
+  return g+`<text x="${cx}" y="${cy+2}" text-anchor="middle" style="font:700 24px Inter,sans-serif;fill:var(--ink)">${inr(median(LIVE.map(c=>c.L.final)),0)}</text><text x="${cx}" y="${cy+20}" text-anchor="middle">median score</text>`});
+ const secs={};for(const c of LIVE)(secs[c.sector]=secs[c.sector]||[]).push(c);const mx=Math.max(...Object.values(secs).map(a=>a.length));
+ $('#sector-bars').innerHTML=Object.entries(secs).sort((a,b)=>Math.max(...b[1].map(c=>c.L.final))-Math.max(...a[1].map(c=>c.L.final))).map(([s,a])=>`<div style="display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:8px;align-items:center;margin:3px 0;font-size:13px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s)}</span><span style="display:flex;gap:2px;width:${a.length/mx*100}%">${a.sort((x,y)=>y.L.final-x.L.final).map(c=>`<i data-tip="${esc(c.name+' · '+inr(c.L.final,0)+' · '+c.L.band)}" style="flex:1;height:15px;border-radius:2px;background:${BC[c.L.band]};cursor:pointer" data-t="${esc(c.ticker)}"></i>`).join('')}</span></div>`).join('');
+ $('#sector-bars').onclick=e=>{const t=e.target.closest('[data-t]');if(t)openB(t.dataset.t)};
+ const maxD=Math.max(...LIVE.map(c=>c.L.cap.debt),1);
+ fig('f-map',(W,H)=>{const m={l:40,r:16,t:14,b:34},X=v=>m.l+v/100*(W-m.l-m.r),Y=v=>H-m.b-v/100*(H-m.t-m.b);let g=`<rect x="${X(50)}" y="${Y(100)}" width="${X(100)-X(50)}" height="${Y(50)-Y(100)}" fill="var(--crit)" opacity=".06"/>`;
+  for(const t of[0,25,50,75,100])g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${Y(0)}" y2="${Y(100)}" stroke="var(--rule)"/><line x1="${X(0)}" x2="${X(100)}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${X(t)}" y="${H-m.b+16}" text-anchor="middle">${t}</text><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
+  g+=`<text x="${(X(0)+X(100))/2}" y="${H-4}" text-anchor="middle">Drishti credit score →</text><text transform="translate(12 ${(Y(0)+Y(100))/2}) rotate(-90)" text-anchor="middle">Forensic score →</text>`;
+  const boxes=[];if(W>=560){g+=`<text x="${X(52)}" y="${Y(96)}" class="lab halo">Weak credit and doubtful books</text><text x="${X(2)}" y="${Y(96)}" class="lab halo">Pays now, books need scrutiny</text>`;boxes.push([X(2),Y(96)-12,X(2)+200,Y(96)+3],[X(52),Y(96)-12,X(52)+200,Y(96)+3])}
+  const pts=LIVE.map(c=>({c,x:c.L.final,y:c.L.forensic?.score??0,r:5+20*Math.sqrt(c.L.cap.debt/maxD)})).sort((a,b)=>b.r-a.r);
+  for(const p of pts)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r}" fill="${BC[p.c.L.band]}" fill-opacity=".78" stroke="#fff" stroke-width="2" style="cursor:pointer" data-t="${esc(p.c.ticker)}" data-tip="${esc(p.c.name+'\nCredit '+inr(p.x,0)+' · '+p.c.L.band+'\nForensic '+inr(p.y,0)+'\nBorrowings '+cr(p.c.L.cap.debt))}"/>`;
+  for(const p of pts.filter(p=>p.x>=45||p.y>=50||p.r>15).sort((a,b)=>(b.x+b.y)-(a.x+a.y))){const t=W<520?p.c.ticker:p.c.name,tw=t.length*6.6+4,cx=X(p.x),cy=Y(p.y);
+   for(const[x,y,a]of[[cx+p.r+3,cy+4,'start'],[cx-p.r-3,cy+4,'end'],[cx,cy-p.r-5,'middle'],[cx,cy+p.r+13,'middle'],[cx+p.r+3,cy+18,'start'],[cx-p.r-3,cy-10,'end']]){const x0=a==='start'?x:a==='end'?x-tw:x-tw/2,b=[x0,y-11,x0+tw,y+3];
+    if(b[0]<2||b[2]>W-2||b[1]<0||b[3]>H-20)continue;if(boxes.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3])))continue;boxes.push(b);g+=`<text x="${x}" y="${y}" text-anchor="${a}" class="lab halo" style="pointer-events:none">${esc(t)}</text>`;break}}
+  return g});
+ $('#f-map').onclick=e=>{const t=e.target.closest('[data-t]');if(t)openB(t.dataset.t)};
+ $('#map-leg').innerHTML=BANDS.map(b=>`<span><i class="dot" style="background:${BC[b]}"></i>${b}</span>`).join('')+'<span>Bubble area = borrowings</span>';
+ grid()}
+const WL={all:['All',c=>true],red:['Red-flag',c=>c.L.band==='Severe'],watch:['Watchlist',c=>c.L.band==='High'],cov:['Covenant breach',c=>c.L.breaches>=3],for:['Forensic alert',c=>(c.L.forensic?.score??0)>=50],news:['News events',c=>c.L.events.length>0]};
+const COLS=[['name','Borrower'],['score','Credit',1],['chg','vs prev',1],['band','Band'],['fscore','Forensic',1],['pd','Implied PD',1],['lev','Debt/EBITDA',1],['icr','Int. cover',1],['br','Breaches',1],['head','Headroom ₹ cr',1],['top','Top trigger']];
+function val(c,k){return{name:c.name,score:c.L.final,chg:c.L.prev!=null?c.L.base-c.L.prev:null,band:BANDS.indexOf(c.L.band),fscore:c.L.forensic?.score??null,pd:c.L.pd,lev:c.L.cov.lev,icr:c.L.cov.icr,br:c.L.breaches,head:c.L.size.head,top:SHORT[c.top]}[k]}
+function grid(){
+ $('#wl').innerHTML=Object.entries(WL).map(([k,[n,f]])=>`<button type="button" data-w="${k}" aria-pressed="${k===state.wl}">${n}<span class="ct">${LIVE.filter(f).length}</span></button>`).join('');
+ $('#wl').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.wl=b.dataset.w;grid()};$('#q').oninput=e=>{state.q=e.target.value.toLowerCase();grid()};
+ let rows=LIVE.filter(WL[state.wl][1]).filter(c=>(c.name+' '+c.sector+' '+c.ticker).toLowerCase().includes(state.q));
+ rows.sort((a,b)=>{const x=val(a,state.sort),y=val(b,state.sort);if(x==null)return 1;if(y==null)return-1;return(x>y?1:x<y?-1:0)*state.dir});
+ const hd=COLS.map(([k,l,n])=>`<th class="${n?'n':''} ${['pd','chg','top'].includes(k)?'hide-s':''}" aria-sort="${state.sort===k?(state.dir>0?'ascending':'descending'):'none'}"><button type="button" data-k="${k}">${l}${state.sort===k?(state.dir>0?' ▲':' ▼'):''}</button></th>`).join('');
+ $('#grid').innerHTML=rows.length?`<thead><tr>${hd}</tr></thead><tbody>`+rows.map(c=>{const ch=val(c,'chg'),h=c.L.size.head,f=c.L.forensic?.score;
+  return`<tr class="click" data-t="${esc(c.ticker)}" tabindex="0"><td><b>${esc(c.name)}</b><div class="note">${esc(c.sector)} · FY${String(c.L.fy).slice(2)}${c.uploaded?' · uploaded':''}</div></td>
+  <td class="n"><div class="sbar"><b>${inr(c.L.final,0)}</b><span><i style="width:${c.L.final}%;background:${BC[c.L.band]}"></i></span></div></td>
+  <td class="n hide-s ${ch>0?'up':'down'}">${ch==null?'—':(ch>0?'▲ ':'▼ ')+inr(Math.abs(ch),0)}</td><td>${chip(c.L.band)}</td>
+  <td class="n"><div class="sbar"><b>${f==null?'—':inr(f,0)}</b><span><i style="width:${f||0}%;background:${riskCol(f)}"></i></span></div></td>
+  <td class="n hide-s">${inr(c.L.pd*100,1)}%</td><td class="n ${c.L.cov.lev>4?'up':''}">${c.L.cov.lev>=99?'neg.':inr(c.L.cov.lev,1)+'x'}</td><td class="n ${c.L.cov.icr<2.5?'up':''}">${c.L.cov.icr>=50?'n.m.':inr(c.L.cov.icr,1)+'x'}</td>
+  <td class="n">${c.L.breaches?`<b class="up">${c.L.breaches}/5</b>`:'0'}</td><td class="n ${h<0?'up':''}">${h<0?'−':'+'}${inr(Math.abs(h),0)}</td><td class="hide-s">${esc(SHORT[c.top])}</td></tr>`}).join('')+'</tbody>':`<tbody><tr><td>${st('','No borrower matches this list and search.')}</td></tr></tbody>`;
+ $('#grid-note').textContent=`${rows.length} of ${LIVE.length} borrowers. Headroom at 7 years, 9.5%, 1.30x DSCR, flat cash flow. Implied PD is indicative, fitted on ${R.backtest.cal.n} company-years with ${R.backtest.cal.positives} defaults.`;
+ $('#grid').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;state.dir=state.sort===k?-state.dir:(k==='name'||k==='top'?1:-1);state.sort=k;grid()});
+ $('#grid').querySelectorAll('tr.click').forEach(r=>{r.onclick=()=>openB(r.dataset.t);r.onkeydown=e=>{if(e.key==='Enter')openB(r.dataset.t)}})}
+
+/* ============ FORENSIC ============ */
+let benSel=null;
+function forensic(){
+ const L=LIVE.filter(c=>c.L.forensic),F=c=>c.L.forensic.score,el=L.filter(c=>F(c)>=50),hi=L.filter(c=>F(c)>=70);
+ const ben=L.filter(c=>(c.L.sc.raw.mscore??-9)>-2.22),acc=L.filter(c=>(c.L.sc.raw.accr??-1)>0.05||(c.L.sc.raw.cconv??1)<0.5),gov=L.filter(c=>c.L.events.some(e=>e.kind!=='positive')||(DOCEV[c.ticker]||[]).some(e=>e.verified&&e.severity!=='none'));
+ const anom=L.filter(c=>c.L.anomaly.flag);
+ $('#f-title').textContent=`${el.length} borrowers show elevated forensic risk; ${anom.length} stand out as statistical outliers`;
+ $('#f-sub').textContent=`Eleven red-flag tests per borrower: Beneish M-score, accruals, cash conversion, receivable and inventory anomalies, other-assets build-up as a related-party proxy, other-income reliance, promoter stake and pledge, Screener's accounting flags, and governance evidence from news and uploaded reports. Highest: ${[...L].sort((a,b)=>F(b)-F(a)).slice(0,3).map(c=>c.name+' ('+inr(F(c),0)+')').join(', ')}.`;
+ const k=[[el.length,'forensic score ≥ 50',`${hi.length} at 70 or more`,1],[ben.length,'in Beneish manipulation zone','M-score above −2.22',ben.length>0],[acc.length,'accrual or cash red flags','accruals > 5% of assets or cash conversion < 50%',0],[gov.length,'with governance evidence','news scan + verified document findings',gov.length>0],[LIVE.filter(c=>c.pledge!=null).length,'with promoter pledge disclosed','on Screener',0],[inr(median(L.map(F)),0),'median forensic score',`${L.length} borrowers scored`,0]];
+ $('#f-kpis').innerHTML=k.map(([n,l,d,a])=>`<div class="kpi ${a?'alert':''}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div><div class="d">${esc(d)}</div></div>`).join('');
+ const keys=Object.keys(M.forensic),rows=[...L].sort((a,b)=>F(b)-F(a));
+ $('#heat').innerHTML=`<thead><tr><th>Borrower</th><th class="n">Score</th>${keys.map(k=>`<th>${FSHORT[k]}</th>`).join('')}</tr></thead><tbody>`+rows.map(c=>`<tr class="click" data-t="${esc(c.ticker)}"><td class="nm"><b>${esc(c.name)}</b></td><td class="nm n" style="min-width:60px"><b>${inr(F(c),0)}</b></td>${keys.map(k=>{const x=c.L.forensic.comp[k];const r=x?.risk;return`<td style="background:${riskCol(r)};color:${r>=50?'#fff':'var(--ink)'}" data-tip="${esc(c.name+' · '+M.forensic[k][0]+'\n'+(r==null?(x?.evidence||'No data'):'Value '+fmt(k,x.value)+' · risk '+inr(r,0)))}">${r==null?'':inr(r,0)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+ $('#heat').querySelectorAll('tr.click').forEach(r=>r.onclick=()=>{state.evtab='for';openB(r.dataset.t)});
+ $('#heat-leg').innerHTML=[[0,'Clean'],[30,'Watch'],[50,'Elevated'],[70,'High'],[null,'No data']].map(([r,n])=>`<span><i class="dot" style="background:${riskCol(r)}"></i>${n}</span>`).join('');
+ const bl=L.filter(c=>c.L.sc.raw.mscore!=null).sort((a,b)=>b.L.sc.raw.mscore-a.L.sc.raw.mscore);$('#f-ben').style.minHeight=(bl.length*19+30)+'px';
+ fig('f-ben',(W,H)=>{const m={l:W<520?78:150,r:40,t:8,b:20},lo=Math.min(-4,...bl.map(c=>c.L.sc.raw.mscore)),hi2=Math.max(-1,...bl.map(c=>c.L.sc.raw.mscore)),X=v=>m.l+(v-lo)/(hi2-lo)*(W-m.l-m.r),bh=(H-m.t-m.b)/bl.length;let g='';
+  for(const t of nice(lo,hi2,4))if(t>=lo&&t<=hi2)g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--rule)"/><text x="${X(t)}" y="${H-4}" text-anchor="middle">${inr(t,1)}</text>`;
+  bl.forEach((c,i)=>{const v=c.L.sc.raw.mscore,y=m.t+i*bh,x0=X(Math.min(v,lo)),x1=X(v),bad=v>-2.22;
+   g+=`<text x="${m.l-6}" y="${y+bh*.7}" text-anchor="end" style="font-size:${bh<14?10:12}px;${benSel===c.ticker?'font-weight:700;fill:var(--ink)':''}">${esc(W<520?c.ticker:c.name)}</text><rect x="${X(lo)}" y="${y+bh*.15}" width="${Math.max(1,x1-X(lo))}" height="${bh*.7}" rx="2" fill="${bad?'var(--crit)':'var(--acc)'}" opacity="${bad?.9:.45}" style="cursor:pointer" data-b="${esc(c.ticker)}" data-tip="${esc(c.name+'\nM-score '+inr(v,2)+(bad?'\nAbove −2.22: manipulation-likely zone':''))}"/>`});
+  return g+`<line x1="${X(-2.22)}" x2="${X(-2.22)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${X(-2.22)+4}" y="${m.t+10}" class="lab halo">−2.22</text>`});
+ $('#f-ben').onclick=e=>{const t=e.target.closest('[data-b]');if(t){benSel=t.dataset.b;benDetail();figs.get($('#f-ben'))()}};benDetail();
+ const at=[...L].filter(c=>c.L.sc.raw.accr!=null||c.L.sc.raw.cconv!=null).sort((a,b)=>(b.L.forensic.comp.accr.risk??0)+(b.L.forensic.comp.cconv.risk??0)-(a.L.forensic.comp.accr.risk??0)-(a.L.forensic.comp.cconv.risk??0)).slice(0,10);
+ $('#accr-tbl').innerHTML=`<thead><tr><th>Borrower</th><th class="n">Accruals</th><th class="n">Cash conv.</th><th class="n hide-s">PAT</th><th class="n hide-s">CFO</th></tr></thead><tbody>`+at.map(c=>{const r=c.L.sc.raw,y=String(c.L.fy);return`<tr class="click" data-t="${esc(c.ticker)}"><td>${esc(c.name)}</td><td class="n ${r.accr>0.05?'up':''}">${fmt('accr',r.accr)}</td><td class="n ${r.cconv<0.5?'up':''}">${fmt('cconv',r.cconv)}</td><td class="n hide-s">${inr(c.fin.NP?.[y])}</td><td class="n hide-s">${inr(c.fin.CFO?.[y])}</td></tr>`}).join('')+'</tbody>';
+ const wc=[...L].filter(c=>(c.L.sc.raw.ddrift??0)>10||(c.L.sc.raw.invdrift??0)>15).sort((a,b)=>Math.max(b.L.sc.raw.ddrift??0,b.L.sc.raw.invdrift??0)-Math.max(a.L.sc.raw.ddrift??0,a.L.sc.raw.invdrift??0));
+ $('#wc-tbl').innerHTML=wc.length?`<thead><tr><th>Borrower</th><th class="n">Debtor days</th><th class="n">Drift</th><th class="n">Inventory days</th><th class="n">Drift</th></tr></thead><tbody>`+wc.map(c=>{const r=c.L.sc.raw,y=String(c.L.fy);return`<tr class="click" data-t="${esc(c.ticker)}"><td>${esc(c.name)}</td><td class="n">${inr(c.fin.DD?.[y])}</td><td class="n ${r.ddrift>10?'up':''}">${fmt('ddrift',r.ddrift)}</td><td class="n">${inr(c.fin.INVD?.[y])}</td><td class="n ${r.invdrift>15?'up':''}">${fmt('invdrift',r.invdrift)}</td></tr>`}).join('')+'</tbody>':`<tbody><tr><td>${st('','No working-capital anomalies above the alert levels.')}</td></tr></tbody>`;
+ const items=[];for(const c of LIVE){for(const e of c.L.events)items.push({c,kind:e.kind,cat:e.cat,t:e.title,d:e.date,src:e.src,how:'News scan'});for(const e of(DOCEV[c.ticker]||[]))if(e.severity!=='none')items.push({c,kind:e.verified?e.severity:'none',cat:e.category,t:e.finding,d:e.doc+' · p.'+e.page,src:null,how:e.verified?'Verified from document':'Unverified, not scored'});
+  const sf=(c.flags||[]).filter(f=>/capitali[sz]ing|contingent|tax rate seems low|high debtors|cost of borrowing/i.test(f));if(sf.length)items.push({c,kind:'low',cat:'Screener flags',t:sf.join(' | '),d:'Screener',src:c.src,how:'Screener machine flag'})}
+ const ord={severe:0,moderate:1,low:2,none:3,positive:4};items.sort((a,b)=>ord[a.kind]-ord[b.kind]);
+ $('#gov-feed').innerHTML=items.length?items.slice(0,14).map(i=>`<div class="ev ${i.kind}"><b>${esc(i.c.name)}</b> <span class="tag">${esc(i.cat)}</span> <span class="tag">${esc(i.how)}</span><br>${esc(i.t)}<br><small>${esc(i.d)}${i.src&&i.src!=='#'?' · <a href="'+safeUrl(i.src)+'" target="_blank" rel="noopener">source</a>':''}</small></div>`).join('')+(items.length>14?`<p class="note">${items.length-14} more items are in each borrower's evidence panel.</p>`:''):st('','No governance evidence yet. Upload annual reports in AI Copilot to extract it.');
+ const an=[...L].sort((a,b)=>b.L.anomaly.index-a.L.anomaly.index).slice(0,10);
+ $('#anom-tbl').innerHTML=`<thead><tr><th>Borrower</th><th class="n">Index</th><th>Outlier on</th></tr></thead><tbody>`+an.map(c=>`<tr class="click" data-t="${esc(c.ticker)}"><td>${esc(c.name)}</td><td class="n ${c.L.anomaly.flag?'up':''}">${inr(c.L.anomaly.index,1)}</td><td class="note">${c.L.anomaly.drivers.map(k=>esc(SHORT[k])+' (z '+inr(c.L.anomaly.z[k],1)+')').join(', ')||'—'}</td></tr>`).join('')+'</tbody>';
+ const pl=[...LIVE].filter(c=>c.pledge!=null||(c.L.sc.raw.prom??0)<=-5).sort((a,b)=>(b.pledge??0)-(a.pledge??0)||(a.L.sc.raw.prom??0)-(b.L.sc.raw.prom??0));
+ $('#pledge-tbl').innerHTML=`<thead><tr><th>Borrower</th><th class="n">Pledged</th><th class="n">Promoter %</th><th class="n">2-yr change</th></tr></thead><tbody>`+pl.slice(0,10).map(c=>{const y=String(c.L.fy);return`<tr class="click" data-t="${esc(c.ticker)}"><td>${esc(c.name)}</td><td class="n ${c.pledge>20?'up':''}">${c.pledge==null?'<span class="note">not disclosed</span>':inr(c.pledge,1)+'%'}</td><td class="n">${inr(c.fin.PROM?.[y],1)}</td><td class="n ${(c.L.sc.raw.prom??0)<-5?'up':''}">${fmt('prom',c.L.sc.raw.prom)}</td></tr>`}).join('')+'</tbody>';
+ $$('#v-forensic tr.click').forEach(r=>{if(!r.closest('#heat'))r.onclick=()=>{state.evtab='for';openB(r.dataset.t)}})}
+function benDetail(){const c=BYT[benSel]||[...LIVE].filter(c=>c.L.sc.raw._beneish).sort((a,b)=>b.L.sc.raw.mscore-a.L.sc.raw.mscore)[0];if(!c||!c.L.sc.raw._beneish){$('#ben-detail').innerHTML='';return}
+ const p=c.L.sc.raw._beneish,W={DSRI:[.823,'Receivables vs sales'],GMI:[.906,'Margin deterioration'],AQI:[.593,'Soft-asset growth'],SGI:[.717,'Sales growth'],DEPI:[.107,'Slowing depreciation']};
+ $('#ben-detail').innerHTML=`<div class="panel" style="margin-top:10px"><b>${esc(c.name)}</b>: M = ${inr(c.L.sc.raw.mscore,2)} <span class="note">(FY${String(c.L.fy).slice(2)})</span><div class="mini" style="grid-template-columns:repeat(5,minmax(0,1fr))">${Object.entries(W).map(([k,[w,n]])=>`<div><b class="${p[k]>1.1?'up':''}">${inr(p[k],2)}</b><span>${k} · ${n}</span></div>`).join('')}</div><p class="note" style="margin:8px 0 0">Indices above 1 push the score up. M = −6.065 + .823 DSRI + .906 GMI + .593 AQI + .717 SGI + .107 DEPI; ratios clipped to 0.3–3.</p></div>`}
+
+/* ============ BORROWER ============ */
+const WHY={icr:v=>`EBITDA covers interest only ${fmt('icr',v)}; lenders usually want 2.5x or more.`,lev:v=>v>=99?'EBITDA is negative, so borrowings cannot be serviced from operations.':`Borrowings are ${fmt('lev',v)} EBITDA, above the 4x most term-loan covenants allow.`,dscr:v=>`Operating cash covers a year's interest plus a seven-year instalment only ${fmt('dscr',v)}.`,cconv:v=>`Only ${fmt('cconv',v)} of three years' EBITDA turned into operating cash.`,accr:v=>`Profit exceeds operating cash by ${fmt('accr',v)} of assets (Sloan accruals).`,oishare:v=>`${fmt('oishare',v)} of earnings come from other income, not operations.`,ddrift:v=>`Receivable days rose ${fmt('ddrift',v)} above their three-year average.`,mscore:v=>`Beneish M-score of ${fmt('mscore',v)} is above the −2.22 threshold.`,oab:v=>`Other assets (loans, advances, unbilled items) grow ${fmt('oab',v)} a year faster than sales: the pattern behind group-company fund diversion.`,zem:v=>`Altman Z″ of ${fmt('zem',v)} is in or near the distress zone.`,fscore:v=>`Piotroski F-score of ${inr(v,0)}/9 shows weakening fundamentals.`,de:v=>v>=9.9?'Net worth is negative.':`Debt is ${fmt('de',v)} net worth.`,dgrow:v=>`Debt is growing ${fmt('dgrow',v)} a year faster than sales.`,fgap:v=>`Operating and investing cash left a gap of ${inr(-v*100,0)}% of assets over three years.`,prom:v=>`Promoter holding moved ${fmt('prom',v)} in two years; check pledges and invocations.`};
+const ASK={icr:'What is the plan to lift EBITDA or cut finance cost within 12 months?',lev:'What is the deleveraging path, and which assets could be sold?',dscr:'Show month-by-month cash flow against repayments for the next four quarters.',cconv:'Why has EBITDA not converted to cash? Give the working-capital bridge.',accr:'Which revenue or cost items are recognised ahead of cash?',oishare:'Break down other income: is any of it recurring?',ddrift:'Provide debtor ageing and top-10 customer exposures; any related parties?',mscore:'Explain the jump in receivables, margins and capitalised costs.',oab:'List loans and advances to group companies and related parties, with security.',zem:'Is any equity infusion planned to restore the balance sheet?',fscore:'Which operating metrics is management targeting next year?',de:'How will net worth be rebuilt?',dgrow:'What does the new debt fund, and why is it outgrowing revenue?',fgap:'How will the funding gap be closed without more borrowing?',prom:'Are promoter shares pledged, and were any pledges invoked?'};
+function borrower(){
+ const c=BYT[state.sel];if(!c||!c.L)return;const L=c.L,sc=L.sc,ys=Object.keys(c.scores).sort(),fz=L.forensic;
+ $('#bsel').value=c.ticker;$('#b-title').textContent=c.name;$('#b-src').href=c.src&&c.src!=='#'?c.src:'#';$('#b-src').textContent=c.uploaded?'Source: uploaded Screener export':'Source: Screener.in ↗';
+ $('#b-sub').textContent=`${c.sector} · FY${L.fy} accounts (${(c.basis||'consolidated').toLowerCase()}) · borrowings ${cr(L.cap.debt)}${c.mcap?' · market cap '+cr(c.mcap):''}${c.note?' · '+c.note:''}`;
+ $('#b-av').textContent=c.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+ $('#b-action').innerHTML=`<div style="display:flex;gap:10px;align-items:stretch;flex-wrap:wrap"><div class="panel" style="padding:10px 14px"><div class="note">Drishti score</div><div style="display:flex;gap:8px;align-items:center;margin-top:2px"><b style="font-size:22px">${inr(L.final,0)}</b>${chip(L.band)}</div></div><div class="panel" style="padding:10px 14px"><div class="note">Forensic score</div><div style="display:flex;gap:8px;align-items:center;margin-top:2px"><b style="font-size:22px">${L.forensic?inr(L.forensic.score,0):'—'}</b>${L.forensic?chip(bandOf(L.forensic.score),M.fbands[bandOf(L.forensic.score)]):''}</div></div><div class="panel" style="padding:10px 14px;max-width:300px"><div class="note">Recommended action</div><div style="font-weight:600;margin-top:4px">${esc(L.action)}</div></div></div>`;
+ const med=median(LIVE.map(x=>x.L.final)),fmed=median(LIVE.map(x=>x.L.forensic?.score??0));
+ $('#g-cap').textContent=`${L.band} risk · portfolio median ${inr(med,0)}`;fig('f-gauge',(W,H)=>gauge(W,H,L.final,med,CB));
+ $('#b-mini').innerHTML=`<div><b>${inr(L.pd*100,1)}%</b><span>Implied 1-yr PD</span></div><div><b class="${L.prev!=null&&L.base>L.prev?'up':'down'}">${L.prev==null?'—':(L.base>L.prev?'▲ ':'▼ ')+inr(Math.abs(L.base-L.prev),0)}</b><span>vs FY${String(L.fy-1).slice(2)}</span></div><div><b>${L.breaches}/5</b><span>covenants breached</span></div>`;
+ $('#fg-cap').textContent=fz?`${M.fbands[bandOf(fz.score)]} · portfolio median ${inr(fmed,0)} · ${Math.round(fz.coverage*100)}% of tests had data`:'Not enough data';fig('f-fgauge',(W,H)=>gauge(W,H,fz?.score??null,fmed,FB));
+ const red=fz?Object.values(fz.comp).filter(x=>x.risk>=50).length:0;
+ $('#b-fmini').innerHTML=`<div><b>${red}</b><span>tests at 50+</span></div><div><b>${L.anomaly.flag?'Outlier':'In range'}</b><span>peer anomaly ${inr(L.anomaly.index,1)}</span></div><div><b>${c.pledge==null?'n/d':inr(c.pledge,1)+'%'}</b><span>promoter pledge</span></div>`;
+ fig('f-quad',(W,H)=>{const m={l:30,r:10,t:10,b:26},X=v=>m.l+v/100*(W-m.l-m.r),Y=v=>H-m.b-v/100*(H-m.t-m.b);let g=`<rect x="${X(50)}" y="${Y(100)}" width="${X(100)-X(50)}" height="${Y(50)-Y(100)}" fill="var(--crit)" opacity=".06"/>`;
+  for(const t of[0,50,100])g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${Y(0)}" y2="${Y(100)}" stroke="var(--rule)"/><line x1="${X(0)}" x2="${X(100)}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${X(t)}" y="${H-10}" text-anchor="middle">${t}</text><text x="${m.l-5}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
+  for(const x of LIVE)if(x!==c)g+=`<circle cx="${X(x.L.final)}" cy="${Y(x.L.forensic?.score??0)}" r="4" fill="#9aa6ae" opacity=".5" data-tip="${esc(x.name)}"/>`;
+  return g+`<circle cx="${X(L.final)}" cy="${Y(fz?.score??0)}" r="9" fill="${BC[L.band]}" stroke="var(--ink)" stroke-width="2.5"/>`});
+ const steps=Object.entries(M.pillars).map(([p,[n]])=>[n,Object.values(sc.signals).filter(s=>s.pillar===p).reduce((a,s)=>a+s.contrib,0)]);
+ fig('f-wf',(W,H)=>{const items=[...steps.map(([n,v])=>({n,v,t:'p'})),{n:'Financial score',v:L.base,t:'tot'},{n:'News overlay',v:L.overlay,t:'adj'},{n:'Drishti score',v:L.final,t:'tot'}];
+  const m={l:30,r:8,t:16,b:30},bw=(W-m.l-m.r)/items.length,Y=v=>m.t+(100-v)/100*(H-m.t-m.b);let g='',run=0;
+  for(const t of[0,50,100])g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${m.l-5}" y="${Y(t)+4}" text-anchor="end">${t}</text>`;
+  const SN={'Debt servicing':'Debt','Earnings quality & cash conversion':'Earnings','Distress models':'Distress','Leverage & funding stress':'Leverage','Ownership & governance':'Governance','Financial score':'Financial','News overlay':'News','Drishti score':'Final'};
+  items.forEach((it,i)=>{let y0,y1,col;if(it.t==='tot'){y0=0;y1=it.v;run=it.v;col='var(--ink)'}else{y0=run;y1=run+it.v;run=y1;col=it.t==='adj'?(it.v>0?'var(--crit)':'var(--good)'):'var(--acc)'}
+   const x=m.l+i*bw+bw*.18,w=bw*.64,top=Y(Math.max(y0,y1)),h=Math.max(1.5,Math.abs(Y(y0)-Y(y1)));
+   g+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="2" fill="${col}" data-tip="${esc(it.n+': '+(it.t==='tot'?'':it.v>=0?'+':'')+inr(it.v,1))}"/><text x="${x+w/2}" y="${top-5}" text-anchor="middle" class="lab">${it.t==='tot'?inr(it.v,0):(it.v>=0?'+':'')+inr(it.v,1)}</text><text x="${x+w/2}" y="${H-m.b+16}" text-anchor="middle">${esc(W<860?SN[it.n]:it.n.replace(' & cash conversion','').replace(' & funding stress','').replace(' & governance',''))}</text>`});return g});
+ $('#evtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.evtab=b.dataset.t;evidence()};evidence();
+ const top=Object.entries(sc.signals).sort((a,b)=>b[1].contrib-a[1].contrib).filter(([,s])=>s.risk>=40).slice(0,4);
+ const ftop=fz?Object.entries(fz.comp).filter(([k,x])=>x.risk>=60&&!top.some(([t])=>t===k)).slice(0,2):[];
+ $('#why').innerHTML=(top.length?'<ul>'+top.map(([k,s])=>`<li>${esc(WHY[k](s.value))}</li>`).join('')+ftop.map(([k,x])=>`<li>Forensic: ${esc(M.forensic[k][0])} at ${esc(fmt(k,x.value))}${x.evidence&&k!=='pledge'?' ('+esc(x.evidence.slice(0,140))+')':''}.</li>`).join('')+'</ul>':'<p>No signal is above the caution level.</p>')+(top.length?`<p class="note"><b>Ask management:</b> ${top.slice(0,3).map(([k])=>esc(ASK[k])).join(' ')}</p>`:'');
+ const fh=ys.map(y=>c.forensicHist[y]??null);
+ fig('f-hist',(W,H)=>lineChart(W,H,ys.map(y=>'FY'+y.slice(2)),[{n:'Credit score',c:'var(--ink)',v:ys.map(y=>c.scores[y].base)},{n:'Forensic score',c:'var(--s4)',v:fh,dash:1}],{yMin:0,yMax:100,bands:CB.map(([a,b,col])=>[a,b,col,.1]),ft:v=>inr(v,0)}));
+ const yy=c.years.slice(-10).map(String),X=yy.map(y=>'FY'+y.slice(2)),F=(k)=>yy.map(y=>c.fin[k]?.[y]??null);
+ fig('f-cash',(W,H)=>lineChart(W,H,X,[{n:'PAT',c:'var(--s2)',v:F('NP')},{n:'CFO',c:'var(--s1)',v:F('CFO')}],{ft:v=>cr(v)}));
+ fig('f-debt',(W,H)=>lineChart(W,H,X,[{n:'Borrowings',c:'var(--s1)',v:F('DEBT')},{n:'EBITDA',c:'var(--s2)',v:F('EBITDA')}],{ft:v=>cr(v)}));
+ fig('f-wc',(W,H)=>lineChart(W,H,X,[{n:'Debtor days',c:'var(--s1)',v:F('DD')},{n:'Inventory days',c:'var(--s3)',v:F('INVD')}],{ft:v=>inr(v,0)+' days'}));
+ const cy=Object.keys(c.cov).sort().slice(-6);
+ $('#cov').innerHTML=`<thead><tr><th>Covenant</th><th class="n">Limit</th><th>Last ${cy.length} years</th><th class="n">FY${String(L.fy).slice(2)}</th><th class="n">Headroom</th><th>Status</th></tr></thead><tbody>`+M.covenants.map(([k,lab,thr,dir])=>{
+  const vals=cy.map(y=>{const v=c.cov[y][k];return v==null?null:Math.min(v,k==='lev'?12:k==='icr'?15:10)}),v=L.cov[k],br=v!=null&&(dir==='max'?v>thr:v<thr),hr=v==null?null:(dir==='max'?(thr-v)/thr:(v-thr)/thr)*100;
+  const vv=vals.filter(x=>x!=null),lo=Math.min(...vv,thr),hi=Math.max(...vv,thr),sx=i=>4+i*(112/Math.max(1,vals.length-1)),sy=x=>26-(x-lo)/(hi-lo||1)*22;let d='',pen=false;vals.forEach((x,i)=>{if(x==null){pen=false;return}d+=(pen?'L':'M')+sx(i)+' '+sy(x);pen=true});
+  return`<tr><td>${esc(lab)}</td><td class="n">${dir==='max'?'≤ ':'≥ '}${inr(thr,2)}x</td><td><svg width="120" height="30" style="display:block;overflow:visible"><line x1="0" x2="120" y1="${sy(thr)}" y2="${sy(thr)}" stroke="var(--crit)" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2"/>${vals.map((x,i)=>x==null?'':`<circle cx="${sx(i)}" cy="${sy(x)}" r="${i===vals.length-1?3.5:2}" fill="var(--acc)" data-tip="${esc('FY'+cy[i].slice(2)+': '+inr(x,2)+'x')}"/>`).join('')}</svg></td><td class="n">${v==null?'—':(v>=99||(k==='tol'&&v>=9.9))?'neg. net worth':inr(v,2)+'x'}</td><td class="n ${hr<0?'up':''}">${hr==null?'—':inr(hr,0)+'%'}</td><td>${v==null?'—':br?chip('Severe','Breached'):chip('Low','Within')}</td></tr>`}).join('')+'</tbody>';
+ memoReset()}
+function evidence(){const c=BYT[state.sel],L=c.L,sc=L.sc,fz=L.forensic,t=state.evtab;$$('#evtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));let h='';
+ if(t==='fin'){const drv=Object.entries(sc.signals).sort((a,b)=>b[1].contrib-a[1].contrib);
+  h=`<div class="scroll"><table><thead><tr><th>Signal</th><th class="n">Value</th><th class="n hide-s">Safe / danger</th><th>Risk</th><th class="n">Points</th><th class="hide-s">Inputs</th></tr></thead><tbody>`+drv.map(([k,s])=>{const m=M.signals[k];return`<tr><td>${esc(SHORT[k])}<div class="note">${esc(M.pillars[m[0]][0])}</div></td><td class="n">${fmt(k,s.value)}</td><td class="n hide-s note">${fmt(k,m[3])} / ${fmt(k,m[4])}</td><td style="min-width:90px"><div class="pbar" data-tip="${esc(m[1]+'\nRisk '+inr(s.risk,0)+'/100')}"><i style="width:${s.risk}%;background:${riskCol(s.risk)}"></i></div></td><td class="n">${inr(s.contrib,1)}</td><td class="hide-s note">${esc(m[1])}</td></tr>`}).join('')+'</tbody></table></div><p class="note">Source: annual accounts on <a href="'+safeUrl(c.src)+'" target="_blank" rel="noopener">Screener</a>, FY'+L.fy+'. Every input is listed on the Method & data tab.</p>'}
+ else if(t==='for'){h=fz?`<div class="scroll"><table><thead><tr><th>Test</th><th class="n">Value</th><th>Risk</th><th class="n">Weight</th><th>Evidence and explanation</th></tr></thead><tbody>`+Object.entries(fz.comp).map(([k,x])=>{const m=M.forensic[k];
+   return`<tr><td>${esc(m[0])}</td><td class="n">${x.status==='gap'?'<span class="note">no data</span>':fmt(k,x.value)}</td><td style="min-width:90px">${x.risk==null?'<span class="tag">not scored</span>':`<div class="pbar"><i style="width:${x.risk}%;background:${riskCol(x.risk)}"></i></div>`}</td><td class="n">${m[4]}</td><td class="note">${esc(x.evidence||FEXP[k](x.value))}</td></tr>`}).join('')+`</tbody></table></div><p class="note">Forensic score ${inr(fz.score,1)} = 65% weighted average of the scored tests + 35% of the worst. Tests with no data are excluded, never assumed clean.</p>`:st('','Not enough data for a forensic score.')}
+ else{const ev=L.events,de=DOCEV[c.ticker]||[];h=(ev.length?ev.map(e=>`<div class="ev ${e.kind}"><b>${e.pts>0?'+':''}${e.pts} pts</b> <span class="tag">${esc(e.cat||'')}</span> ${esc(e.title)}<br><small>${esc(e.date)} · <a href="${safeUrl(e.src)}" target="_blank" rel="noopener">source</a></small></div>`).join(''):'<p class="note">No dated news event found in the scan for this borrower.</p>')+
+  (de.length?'<h4 style="margin-top:14px">From uploaded documents</h4>'+de.map(e=>`<div class="ev ${e.verified?e.severity:'none'}"><span class="tag">${esc(e.category)}</span> <span class="tag">${e.verified?'verified quote':'unverified, not scored'}</span> ${esc(e.finding)}<br><small>${esc(e.doc)} · page ${esc(e.page)}${e.quote?' · “'+esc(e.quote.slice(0,220))+'”':''}</small></div>`).join(''):`<div style="margin-top:10px">${st('','No documents analysed for this borrower yet. Upload its annual report in AI Copilot and press “Extract evidence”.')}</div>`)+
+  ((c.flags||[]).length?'<h4 style="margin-top:14px">Screener flags</h4><ul class="note">'+c.flags.map(f=>`<li>${esc(f)}</li>`).join('')+'</ul>':'')}
+ $('#ev-body').innerHTML=h}
+const FEXP={mscore:v=>'Five-variable Beneish model; above −2.22 suggests earnings manipulation risk.',accr:v=>'(PAT − CFO) ÷ average assets; positive and high means profit not backed by cash.',cconv:v=>'Three-year CFO ÷ three-year EBITDA.',ddrift:v=>'Debtor days minus their prior three-year average.',invdrift:v=>'Inventory days minus their prior three-year average.',oab:v=>'Growth of loans, advances and other assets beyond sales growth: a proxy for related-party exposures.',oishare:v=>'Share of earnings from other income.',prom:v=>'Change in promoter holding over two years.',pledge:v=>'Share of promoter holding pledged.',sflags:v=>'Screener flags such as capitalised interest, contingent liabilities or a low tax rate.',gov:v=>'Most severe adverse governance item.'};
+
+/* ============ CAPACITY ============ */
+const CI={loan:500,ten:7,rate:9.5,dscr:1.3,gr:0,mc:50};
+['iten','irate','idscr','igr','imc','iloan'].forEach(i=>document.getElementById(i).addEventListener('input',()=>cap()));
+$('#creset').onclick=()=>{$('#iloan').value=CI.loan;$('#iten').value=CI.ten;$('#irate').value=CI.rate;$('#idscr').value=CI.dscr;$('#igr').value=CI.gr;$('#imc').value=CI.mc;cap()};
+function simOpts(){return{loan:+$('#iloan').value||0,ten:+$('#iten').value,rate:+$('#irate').value/100,dscr:+$('#idscr').value,gr:+$('#igr').value/100,mc:+$('#imc').value/100}}
+function cap(){const c=BYT[$('#csel').value||state.sel];if(!c||!c.L)return;const o=simOpts(),R2=Core.sizeDebt(c.L.cap,o),ci=c.L.cap;
+ $('#oten').textContent=o.ten+' yrs';$('#orate').textContent=(o.rate*100).toFixed(2)+'%';$('#odscr').textContent=o.dscr.toFixed(2)+'x';$('#ogr').textContent=(o.gr>0?'+':'')+Math.round(o.gr*100)+'%';$('#omc').textContent=Math.round(o.mc*100)+'%';
+ $('#c-big').innerHTML=`<span class="${R2.head<0?'up':'down'}">${R2.head<0?'−':'+'}${esc(cr(Math.abs(R2.head)))}</span>`;
+ const v=R2.cap<=0?['Decline: no cash-verified capacity','var(--crit)']:R2.tot<=R2.cap?['Within cash-verified capacity: sanction on standard terms','var(--good)']:R2.dscrS>=1?['Stretches capacity: only with security, covenants or a smaller ticket','var(--ser)']:['Beyond capacity: decline or restructure','var(--crit)'];
+ $('#c-verdict').innerHTML=`<span class="chip"><i style="background:${v[1]}"></i>${esc(v[0])}</span>`;
+ $('#c-mini').innerHTML=[[cr(R2.cap),'Cash-verified capacity'],[cr(ci.debt),'Existing borrowings'],[cr(R2.maxNew),'Largest new loan within capacity'],[R2.dscrS==null?'—':inr(R2.dscrS,2)+'x','Sculpted DSCR after loan'],[R2.lev==null?'neg. EBITDA':inr(R2.lev,1)+'x','Debt / EBITDA after loan'],[R2.icr==null?'—':inr(R2.icr,1)+'x','Interest cover after loan']].map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+ fig('f-capbar',(W,H)=>{const m={l:104,r:112,t:14,b:14},rows=[['Existing debt',ci.debt,'var(--s1)'],['Proposed loan',o.loan,'var(--s2)'],['Capacity',R2.cap,'var(--good)']],mx=Math.max(R2.tot,R2.cap,1),X=v=>m.l+v/mx*(W-m.l-m.r),bh=(H-m.t-m.b)/3;let g='';
+  g+=`<rect x="${X(0)}" y="${m.t+bh*.18}" width="${X(ci.debt)-X(0)}" height="${bh*.64}" rx="3" fill="var(--s1)" data-tip="Existing ${esc(cr(ci.debt))}"/><rect x="${X(ci.debt)}" y="${m.t+bh*.18}" width="${Math.max(0,X(R2.tot)-X(ci.debt))}" height="${bh*.64}" fill="var(--s2)" data-tip="Proposed ${esc(cr(o.loan))}"/>`;
+  g+=`<text x="${m.l-8}" y="${m.t+bh*.6}" text-anchor="end" class="lab">Debt after loan</text><text x="${X(R2.tot)+6}" y="${m.t+bh*.6}" class="lab">${esc(cr(R2.tot))}</text>`;
+  g+=`<rect x="${X(0)}" y="${m.t+bh*1.18}" width="${Math.max(0,X(R2.cap)-X(0))}" height="${bh*.64}" rx="3" fill="var(--good)" opacity=".85" data-tip="Capacity ${esc(cr(R2.cap))}"/><text x="${m.l-8}" y="${m.t+bh*1.6}" text-anchor="end" class="lab">Capacity</text><text x="${X(R2.cap)+6}" y="${m.t+bh*1.6}" class="lab">${esc(cr(R2.cap))}</text>`;
+  g+=`<text x="${m.l-8}" y="${m.t+bh*2.6}" text-anchor="end" class="lab">Headroom</text><text x="${X(0)}" y="${m.t+bh*2.6}" class="lab" style="fill:${R2.head<0?'var(--crit)':'var(--good)'}">${R2.head<0?'Shortfall ':'Spare '}${esc(cr(Math.abs(R2.head)))}</text>`;
+  return g+`<line x1="${X(R2.cap)}" x2="${X(R2.cap)}" y1="${m.t}" y2="${m.t+bh*2}" stroke="var(--ink)" stroke-dasharray="4 3"/>`});
+ const stp=[['Reported EBITDA',ci.ebitda],[`× cash conversion ${inr(ci.cash_conv*100,0)}%`,R2.cv-ci.ebitda],['− maintenance capex',-R2.maint],['= CFADS',R2.cfads]],mx=Math.max(...stp.map(s=>Math.abs(s[1])),1);
+ $('#c-steps').innerHTML=stp.map(([n,x],i)=>`<div style="display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) max-content;gap:10px;align-items:center;margin:7px 0;font-size:14px"><span>${esc(n)}</span><span style="height:12px;background:var(--rule);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${Math.abs(x)/mx*100}%;background:${i===3?'var(--ink)':x<0?'var(--crit)':'var(--acc)'}"></i></span><b style="font-variant-numeric:tabular-nums;white-space:nowrap">${x<0?'−':''}${esc(cr(Math.abs(x)))}</b></div>`).join('');
+ $('#c-sched-t').textContent=`Sculpted repayment: DSCR ${R2.dscrS==null?'—':inr(R2.dscrS,2)+'x'} against a ${o.dscr.toFixed(2)}x target`;
+ fig('f-sched',(W,H)=>{if(R2.cap<=0)return`<text x="${W/2}" y="${H/2}" text-anchor="middle">No cash available for debt service: CFADS is zero</text>`;const m={l:50,r:10,t:14,b:26},mxv=Math.max(...R2.sch.map(s=>Math.max(s.int+s.pr,s.cf)),1),tk=nice(0,mxv),top=tk[tk.length-1],bw=(W-m.l-m.r)/R2.sch.length,Y=v=>m.t+(top-v)/top*(H-m.t-m.b);let g='';
+  for(const t of tk)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${kfmt(t)}</text>`;
+  R2.sch.forEach((s,i)=>{const x=m.l+i*bw+bw*.2,w=bw*.6;g+=`<rect x="${x}" y="${Y(s.int)}" width="${w}" height="${Y(0)-Y(s.int)}" fill="var(--s3)"/><rect x="${x}" y="${Y(s.int+s.pr)}" width="${w}" height="${Math.max(0,Y(s.int)-Y(s.int+s.pr)-2)}" rx="3" fill="var(--s1)"/><circle cx="${x+w/2}" cy="${Y(s.cf)}" r="5" fill="var(--s2)" stroke="#fff" stroke-width="2"/><rect x="${x}" y="${m.t}" width="${w}" height="${H-m.t-m.b}" fill="transparent" data-tip="${esc('Year '+s.y+'\nPrincipal '+cr(s.pr)+'\nInterest '+cr(s.int)+'\nCFADS '+cr(s.cf)+'\nDSCR '+(s.dscr==null?'—':inr(s.dscr,2)+'x'))}"/><text x="${x+w/2}" y="${H-8}" text-anchor="middle">Y${s.y}</text>`});return g});
+ fig('f-bal',(W,H)=>{const pts=[{y:0,b:R2.tot},...R2.sch.map(s=>({y:s.y,b:s.close}))];return lineChart(W,H,pts.map(p=>'Y'+p.y),[{n:'Outstanding',c:'var(--acc)',v:pts.map(p=>p.b),w:2.5}],{ft:v=>cr(v)})});
+ $('#c-tbl').innerHTML=`<thead><tr><th>Yr</th><th class="n">Opening</th><th class="n">Interest</th><th class="n">Principal</th><th class="n">CFADS</th><th class="n">DSCR</th></tr></thead><tbody>`+R2.sch.map(s=>`<tr><td>${s.y}</td><td class="n">${inr(s.open)}</td><td class="n">${inr(s.int)}</td><td class="n">${inr(s.pr)}</td><td class="n">${inr(s.cf)}</td><td class="n">${s.dscr==null?'—':inr(s.dscr,2)+'x'}</td></tr>`).join('')+'</tbody>';
+ state.lastSim={t:c.ticker,o,R:R2}}
+
+/* ============ BACKTEST ============ */
+function backtest(){const B=R.backtest,S=B.summary,f=a=>`${a[0]} of ${a[1]}`;
+ $('#bt-title').textContent=`Drishti flagged ${S['dT-1'][0]} of ${S['dT-1'][1]} defaulters a year early and ${S['dT-2'][0]} two years early`;
+ $('#bt-sub').textContent=`Tested on nine listed Indian borrowers whose loans were rated D between 2017 and 2025, scored only on accounts published before the default. On ${S.dfp[1]} healthy company-years it raised ${S.dfp[0]} false alarms (${inr(S.dfp[0]/S.dfp[1]*100,0)}%). Weights were set by judgement and checked on this same small sample, so treat the hit rate as indicative.`;
+ const ks=['T-5','T-4','T-3','T-2','T-1'];
+ fig('f-bt',(W,H)=>{const s=B.cases.map(c=>({n:c.name,c:'#9aa6ae',w:1.2,r:2,v:ks.map(k=>c.path[k]??null)}));s.push({n:'Defaulters, average',c:'var(--crit)',w:3,r:4,v:ks.map(k=>S.mean_case[k]??null)});
+  return lineChart(W,H,ks.map(k=>k==='T-1'?'1 yr before':k.replace('T-','')+' yrs'),s,{yMin:0,yMax:100,bands:[[S.p10,S.p90,'var(--acc)',.1],[50,50.6,'var(--crit)',.5]],ft:v=>inr(v,0),r:20})});
+ $('#bt-cmp').innerHTML=`<thead><tr><th>Rule</th><th class="n">1 yr before</th><th class="n">2 yrs</th><th class="n">3 yrs</th><th class="n">False alarms</th></tr></thead><tbody>`+[['Drishti score','d',S.dfp],['Altman Z″ alone','z',S.zfp],['Interest cover alone','i',S.ifp]].map(([n,p,fp],i)=>`<tr><td>${i===0?'<b>'+n+'</b>':n}</td>${['T-1','T-2','T-3'].map(k=>`<td class="n">${f(S[p+k])}</td>`).join('')}<td class="n">${fp[0]} of ${fp[1]}</td></tr>`).join('')+'</tbody>';
+ $('#bt-for').innerHTML=`<b>Forensic score check.</b> One year before default the nine defaulters averaged a forensic score of ${inr(S.f_case,0)}, against ${inr(S.f_ctrl,0)} for healthy company-years (financial tests only; news and pledge data are not dated far enough back).`;
+ $('#bt-cases').innerHTML=`<thead><tr><th>Company</th><th>Credit event</th><th class="n">3 yrs</th><th class="n">2 yrs</th><th class="n">1 yr before</th><th class="n">Forensic T-1</th></tr></thead><tbody>`+B.cases.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="note">Event FY${String(c.event_fy).slice(2)}</div></td><td>${esc(c.event)} <a href="${safeUrl(c.src)}" target="_blank" rel="noopener">source</a></td>${['T-3','T-2','T-1'].map(k=>{const v=c.path[k];return`<td class="n">${v==null?'—':chip(bandOf(v),inr(v,0))}</td>`}).join('')}<td class="n">${c.fpath['T-1']==null?'—':inr(c.fpath['T-1'],0)}</td></tr>`).join('')+'</tbody>'}
+
+/* ============ METHOD & DATA ============ */
+const FORM={icr:'Operating profit ÷ interest',lev:'Borrowings ÷ operating profit',dscr:'CFO ÷ (interest + borrowings ÷ 7)',cconv:'Σ CFO (3 yrs) ÷ Σ EBITDA (3 yrs)',accr:'(PAT − CFO) ÷ average total assets',oishare:'Other income ÷ (|EBITDA| + |other income|)',ddrift:'Debtor days − prior 3-yr average',mscore:'−6.065 + .823 DSRI + .906 GMI + .593 AQI + .717 SGI + .107 DEPI',oab:'CAGR of other assets − CAGR of sales, 2 yrs',zem:'3.25 + 6.56 WC/TA + 3.26 RE/TA + 6.72 EBIT/TA + 1.05 BVE/TL',fscore:'Nine binary tests',de:'Borrowings ÷ (equity + reserves)',dgrow:'Debt CAGR − sales CAGR, 3 yrs, if debt ≥ 1x EBITDA',fgap:'Σ (CFO + CFI), 3 yrs ÷ total assets',prom:'Promoter % now − 2 yrs ago'};
+function method(){
+ const ups=LS.get('drishti-uploads',{});$('#asof-side').textContent='Data as of '+(RAW.asof||M.asof);$('#asof-top').textContent='Live data · '+(RAW.asof||M.asof);$('#d-status').textContent=`${LIVE.length} live borrowers and ${R.cases.length} defaulters. Published data as of ${RAW.asof||M.asof}; ${Object.keys(ups).length} borrower(s) overridden by uploads on this device.`;
+ $('#d-tbl').innerHTML=`<thead><tr><th>Borrower</th><th>Sector</th><th class="n">Latest FY</th><th class="n">Years</th><th>Source</th></tr></thead><tbody>`+[...LIVE,...R.cases].map(c=>`<tr><td>${esc(c.name)}${c.group==='case'?' <span class="tag">defaulter</span>':''}</td><td class="note">${esc(c.sector)}</td><td class="n">${c.L?'FY'+c.L.fy:'—'}</td><td class="n">${c.years.length}</td><td>${c.uploaded?'Uploaded export, '+esc(c.uploaded):`<a href="${safeUrl(c.src)}" target="_blank" rel="noopener">Screener ${esc(c.basis||'')}</a>`}</td></tr>`).join('')+'</tbody>';
+ $('#m-sig').innerHTML=`<thead><tr><th>Signal</th><th>Formula</th><th class="n">Safe</th><th class="n">Danger</th></tr></thead><tbody>`+Object.entries(M.signals).map(([k,m])=>`<tr><td><b>${esc(SHORT[k])}</b><div class="note">${esc(M.pillars[m[0]][0])}</div></td><td class="note">${esc(FORM[k])}</td><td class="n">${fmt(k,m[3])}</td><td class="n">${fmt(k,m[4])}</td></tr>`).join('')+'</tbody>';
+ $('#m-for').innerHTML=`<thead><tr><th>Test</th><th class="n">Safe</th><th class="n">Danger</th><th class="n">Weight</th></tr></thead><tbody>`+Object.entries(M.forensic).map(([k,m])=>`<tr><td><b>${esc(m[0])}</b><div class="note">${esc(FEXP[k]())}</div></td><td class="n">${k==='gov'?'none':fmt(k,m[2])}</td><td class="n">${k==='gov'?'severe':fmt(k,m[3])}</td><td class="n">${m[4]}</td></tr>`).join('')+'</tbody>';
+ $('#m-band').innerHTML=`<thead><tr><th>Band</th><th class="n">Score</th><th>Credit action</th><th>Forensic label</th></tr></thead><tbody>`+[['Low','0–30'],['Moderate','30–50'],['High','50–70'],['Severe','70–100']].map(([b,r])=>`<tr><td>${chip(b)}</td><td class="n">${r}</td><td>${esc(M.actions[b])}</td><td>${M.fbands[b]}</td></tr>`).join('')+'</tbody>';
+ $('#m-pill').innerHTML=Object.values(M.pillars).map(([n,w])=>`<div style="display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:5px 0;font-size:14px"><span>${esc(n)}</span><span class="pbar"><i style="width:${w/.3*100}%"></i></span><b style="text-align:right">${w*100}%</b></div>`).join('');
+ const cal=R.backtest.cal;$('#m-pd').textContent=`Implied PD = 1 ÷ (1 + e^−(${inr(cal.a,2)} + ${inr(cal.b,3)} × score)), fitted live by logistic regression on ${cal.n} company-years, ${cal.positives} of which preceded a default. Small sample: read it as a ranking aid.`;
+ $('#m-data').innerHTML=[['Source','Screener.in annual P&L, balance sheet, cash flow, ratios, shareholding and machine flags; consolidated except Gensol (standalone). March year-ends only.'],['Refresh','Reload pulls the latest published file. Upload Screener\'s “Export to Excel” file for any company to replace or add its accounts; the scores recalculate at once and the upload stays on this device.'],['EBITDA','Screener “operating profit”, which excludes other income.'],['Current assets','Proxied by “other assets”; current liabilities by “other liabilities”.'],['Receivables, inventory','Debtor and inventory days from Screener ratios.'],['Related parties','Annual-report disclosures are not in Screener; the other-assets build-up is a proxy until a report is uploaded and its RPT note extracted.'],['Pledge','Shown only where Screener discloses it; otherwise “not disclosed” and left out of the score.'],['Known distortions','Vedanta FY26 has demerger held-for-sale items; IndiGo borrowings include Ind AS 116 leases; real-estate developers book much of their income outside operating profit; Indus Towers changed scale with its FY21 merger; Ambuja moved from a December year-end (FY23 is 15 months).']].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+ $('#m-ai').innerHTML=`<p><b>1. News and regulatory scan.</b> An AI-assisted web search (done while building the dashboard) covered public news and rating releases and logged each material event with a date, a points adjustment (severe +10 to +15, moderate +8, positive −5 to −8) and a source link.</p><p><b>2. Document-aware Copilot (Google Gemini).</b> Uploaded reports are split into page-level passages and indexed in the browser. Each question retrieves the most relevant passages (BM25 ranking); the model must answer from those passages and the computed facts only, citing [S#] sources with page numbers.</p><p><b>3. Evidence extraction.</b> The model lists auditor, related-party, contingent-liability and pledge findings with an exact quote. A finding counts in the forensic score only if its quote is found on the cited page.</p><p><b>4. Number check.</b> Every figure in a credit memo is matched back to the facts; unmatched figures are listed for review.</p><p><b>5. Peer anomaly.</b> Robust z-scores (median and MAD) against all live borrowers. No AI is needed for scores, so the dashboard reads the same with AI switched off.</p><p><b>Memo prompt</b></p><pre id="m-prompt"></pre>`;$('#m-prompt').textContent=MEMO_PROMPT('{facts JSON}','{retrieved passages}')}
+$('#reload').onclick=async()=>{$('#up-msg').innerHTML=st('load','Reloading published data…');try{RAW=await loadData(true);recompute();$('#up-msg').innerHTML=st('','Reloaded. Data as of '+(RAW.asof||'—')+'.')}catch(e){$('#up-msg').innerHTML=st('err','Reload failed: '+e.message)}};
+$('#resetup').onclick=()=>{LS.set('drishti-uploads',{});recompute();selects();$('#up-msg').innerHTML=st('','Uploads cleared; showing published data.')};
+$('#sxfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#up-msg').innerHTML=st('load','Reading '+f.name+'…');
+ try{await lib('xlsx');const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});const r=parseScreener(wb);if(!r)throw new Error('This does not look like a Screener export: no “Data Sheet” with Report Date, Sales and Borrowings rows.');
+  const guess=LIVE.find(c=>c.name.toLowerCase().replace(/[^a-z]/g,'').startsWith(r.name.toLowerCase().replace(/[^a-z]/g,'').slice(0,8)));
+  $('#up-msg').innerHTML=`<div class="panel">Found <b>${esc(r.name)}</b>: ${r.years.length} years (FY${r.years[0]}–FY${r.years[r.years.length-1]}). Apply to <select id="up-t" class="inp"><option value="__new">Add as new borrower</option>${[...LIVE].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${esc(c.ticker)}" ${guess===c?'selected':''}>${esc(c.name)}</option>`).join('')}</select> <button class="btn sm" id="up-go" type="button">Apply</button><p class="note">Promoter holding, pledge and flags are not in the export and are kept from the published data.</p></div>`;
+  $('#up-go').onclick=()=>{let t=$('#up-t').value;if(t==='__new')t=r.name.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)||'NEWCO';const up=LS.get('drishti-uploads',{});up[t]={fin:r.fin,years:r.years,name:r.name,at:new Date().toLocaleDateString('en-IN')};
+   if(!LS.set('drishti-uploads',up)){$('#up-msg').innerHTML=st('err','Could not save the upload in this browser (storage blocked or full).');return}recompute();selects();$('#up-msg').innerHTML=st('','Applied. '+r.name+' now uses the uploaded accounts; every score has been recalculated.')}}
+ catch(err){$('#up-msg').innerHTML=st('err',err.message)}};
+function parseScreener(wb){const sh=wb.Sheets['Data Sheet']||wb.Sheets[wb.SheetNames.find(n=>/data/i.test(n))];if(!sh)return null;const rows=XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:null});
+ const lab=r=>String(r[0]??'').trim().toLowerCase();let name=null;for(const r of rows)if(lab(r)==='company name'){name=r[1];break}
+ const secIdx=s=>rows.findIndex(r=>lab(r).includes(s)),find=(label,from)=>{for(let i=Math.max(0,from);i<rows.length;i++)if(lab(rows[i])===label)return rows[i];return null};
+ const pl=secIdx('profit & loss'),bs=secIdx('balance sheet'),cf=secIdx('cash flow');if(pl<0||bs<0)return null;const dr=find('report date',pl);if(!dr)return null;
+ const yrs=dr.slice(1).map(d=>{if(d instanceof Date)return d.getMonth()<=5?d.getFullYear():d.getFullYear()+1;if(typeof d==='number'){const dt=new Date(Math.round((d-25569)*864e5));return dt.getUTCMonth()<=5?dt.getUTCFullYear():dt.getUTCFullYear()+1}const m=String(d||'').match(/(\d{4})/);return m?+m[1]:null});
+ const get=(label,from)=>{const r=find(label,from);return r?r.slice(1).map(v=>typeof v==='number'?v:(v==null||v===''?null:parseFloat(v))):yrs.map(()=>null)};
+ const S=get('sales',pl),OI=get('other income',pl),DEP=get('depreciation',pl),INT=get('interest',pl),PBT=get('profit before tax',pl),NP=get('net profit',pl);
+ const EQ=get('equity share capital',bs),RES=get('reserves',bs),DEBT=get('borrowings',bs),OL=get('other liabilities',bs),TOT=get('total',bs),FA=get('net block',bs),CW=get('capital work in progress',bs),INV=get('investments',bs),OA=get('other assets',bs),REC=get('receivables',bs),INVT=get('inventory',bs);
+ const CFO=cf>=0?get('cash from operating activity',cf):yrs.map(()=>null),CFI=cf>=0?get('cash from investing activity',cf):yrs.map(()=>null),CFF=cf>=0?get('cash from financing activity',cf):yrs.map(()=>null);
+ const fin={};const put=(k,arr)=>{fin[k]={};yrs.forEach((y,i)=>{if(y&&arr[i]!=null&&isFinite(arr[i]))fin[k][String(y)]=arr[i]})};
+ put('SALES',S);put('OI',OI);put('DEP',DEP);put('INT',INT);put('PBT',PBT);put('NP',NP);put('EQCAP',EQ);put('RES',RES);put('DEBT',DEBT);put('OL',OL);put('TA',TOT);put('FA',FA);put('CWIP',CW);put('INV',INV);put('OA',OA);put('CFO',CFO);put('CFI',CFI);put('CFF',CFF);
+ put('EBITDA',yrs.map((_,i)=>[PBT[i],INT[i],DEP[i],OI[i]].every(v=>v!=null)?PBT[i]+INT[i]+DEP[i]-OI[i]:null));put('DD',yrs.map((_,i)=>REC[i]!=null&&S[i]>0?REC[i]/S[i]*365:null));put('INVD',yrs.map((_,i)=>INVT[i]!=null&&S[i]>0?INVT[i]/S[i]*365:null));
+ const years=Object.keys(fin.SALES).filter(y=>fin.TA[y]!=null).map(Number).sort();if(years.length<2||!name)return null;return{name:String(name),fin,years}}
+
+/* ============ AI: providers ============ */
+const SET=LS.get('drishti-ai',{key:'',model:'gemini-2.5-flash'});if(!SET.key&&window.DRISHTI_GEMINI_KEY)SET.key=window.DRISHTI_GEMINI_KEY;
+const LIBS={pdf:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'],xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js']},loaded={};
+function lib(n){if(loaded[n])return loaded[n];loaded[n]=LIBS[n].reduce((p,src)=>p.then(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{loaded[n]=null;rej(new Error('Could not load a library from cdnjs ('+src.split('/').pop()+'). Check the connection.'))};document.head.appendChild(s)})),Promise.resolve());return loaded[n]}
+async function gemini(msgs,sys){if(!SET.key)throw Object.assign(new Error('No Gemini key set'),{code:'nokey'});
+ let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(SET.model||'gemini-2.5-flash')}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':SET.key},
+  body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{temperature:0.2,maxOutputTokens:2048}})})}
+ catch(e){throw Object.assign(new Error(SANDBOX?'Gemini cannot be reached from inside claude.ai; open the hosted Drishti link.':'Gemini could not be reached. Check your internet connection.'),{code:'blocked'})}
+ if(!r.ok){const t=await r.text();throw Object.assign(new Error('Gemini error '+r.status+': '+t.slice(0,180)),{code:'http'})}
+ const j=await r.json();return(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')||'(empty answer)'}
+async function llm(msgs,sys){const t=await gemini(msgs,sys);return{text:t,provider:'Gemini ('+(SET.model||'gemini-2.5-flash')+')'}}
+const SANDBOX=!!(window.claude&&window.claude.use);
+function provRender(){$('#prov').innerHTML=`<div>${chip(SET.key?'Low':'Moderate',SET.key?'Gemini key active':'No Gemini key yet')}</div><p style="margin:8px 0 0">Model: ${esc(SET.model||'gemini-2.5-flash')}. ${SET.key?'':'Add your key in AI settings. Until then the Copilot still finds and cites the most relevant passages.'}</p>${SANDBOX?'<p class="state err" style="margin-top:8px;text-align:left">This copy is running inside claude.ai, which blocks calls to Google. Open the hosted Drishti link to use Gemini.</p>':''}`}
+$('#aiset').onclick=()=>{$('#s-key').value=SET.key;$('#s-model').value=SET.model;$('#s-msg').textContent='';$('#dlg').showModal()};
+$('#dlgform').addEventListener('submit',()=>{SET.key=$('#s-key').value.trim();SET.model=$('#s-model').value.trim()||'gemini-2.5-flash';if(!LS.set('drishti-ai',SET))alert;provRender()});
+$('#s-clear').onclick=()=>{$('#s-key').value='';SET.key='';LS.set('drishti-ai',SET);$('#s-msg').textContent='Key removed from this browser.';provRender()};
+$('#s-test').onclick=async()=>{const k=SET.key;SET.key=$('#s-key').value.trim();SET.model=$('#s-model').value.trim()||'gemini-2.5-flash';$('#s-msg').textContent='Testing…';try{const t=await gemini([{role:'user',content:'Reply with the single word OK.'}],'You are a test.');$('#s-msg').textContent='Gemini replied: '+t.slice(0,40)}catch(e){$('#s-msg').textContent=e.message;SET.key=k}};
+
+/* ============ Documents & retrieval ============ */
+let DOCS=[],IDX=null;const STOP=new Set('the of and to in a is for on by with as at from that this be are was or an it its which has have had not were their our will any been also all may such than other into these those per under over'.split(' '));
+const tok=s=>String(s).toLowerCase().replace(/[^a-z0-9₹%.\- ]+/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+function buildIndex(){const ch=[];for(const d of DOCS)d.pages.forEach((p,i)=>{const t=p.replace(/\s+/g,' ').trim();for(let s=0;s<t.length;s+=900){const txt=t.slice(Math.max(0,s-150),s+1050);if(txt.length>40)ch.push({doc:d,page:i+1,text:txt,toks:tok(txt)})}});
+ const df={};for(const c of ch)for(const w of new Set(c.toks))df[w]=(df[w]||0)+1;IDX={ch,df,N:ch.length,avg:ch.reduce((a,c)=>a+c.toks.length,0)/Math.max(1,ch.length)}}
+function search(q,ticker,k=8){if(!IDX||!IDX.N)return[];const qt=[...new Set(tok(q))],res=[];for(const c of IDX.ch){if(ticker&&c.doc.ticker!==ticker)continue;const tf={};for(const w of c.toks)tf[w]=(tf[w]||0)+1;let s=0;
+ for(const w of qt){if(!tf[w])continue;const idf=Math.log(1+(IDX.N-IDX.df[w]+0.5)/(IDX.df[w]+0.5));s+=idf*tf[w]*2.2/(tf[w]+1.2*(0.25+0.75*c.toks.length/IDX.avg))}if(s>0)res.push({c,s})}
+ return res.sort((a,b)=>b.s-a.s).slice(0,k).map(r=>r.c)}
+const DB={db:null,async open(){if(this.db!==null)return this.db;try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('drishti',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.db=false}return this.db},
+ async all(){const d=await this.open();if(!d)return[];return new Promise(res=>{const t=d.transaction('docs').objectStore('docs').getAll();t.onsuccess=()=>res(t.result||[]);t.onerror=()=>res([])})},
+ async put(x){const d=await this.open();if(!d)return false;return new Promise(res=>{const t=d.transaction('docs','readwrite');t.objectStore('docs').put(x);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})},
+ async del(id){const d=await this.open();if(!d)return;return new Promise(res=>{const t=d.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=res;t.onerror=res})}};
+async function readFile(f,onP){const ext=f.name.split('.').pop().toLowerCase();
+ if(ext==='pdf'){await lib('pdf');const pdfjs=window.pdfjsLib;try{pdfjs.GlobalWorkerOptions.workerSrc=LIBS.pdf[0]}catch(e){}const doc=await pdfjs.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pages=[];
+  for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i),tc=await p.getTextContent();pages.push(tc.items.map(x=>x.str).join(' '));onP&&onP(i,doc.numPages)}return pages}
+ if(ext==='xlsx'||ext==='xls'){await lib('xlsx');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return wb.SheetNames.map(n=>n+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[n]))}
+ const t=await f.text(),pages=[];for(let i=0;i<t.length;i+=3000)pages.push(t.slice(i,i+3000));return pages.length?pages:['']}
+async function addFiles(files){for(const f of files){const id='d'+Date.now()+Math.random().toString(36).slice(2,6),ph={id,name:f.name,ticker:$('#doc-t').value,kind:$('#doc-k').value,pages:[],status:'reading',prog:''};DOCS.push(ph);docsRender();
+ try{ph.pages=await readFile(f,(i,n)=>{ph.prog=`page ${i} of ${n}`;if(i%5===0||i===n)docsRender()});const chars=ph.pages.join('').length;ph.status=chars<200?'empty':'ready';ph.added=new Date().toLocaleDateString('en-IN');
+  if(ph.status==='ready'){const ok=await DB.put({...ph});ph.saved=ok}}catch(e){ph.status='error';ph.err=e.message}buildIndex();docsRender()}}
+function docsRender(){const el=$('#doclist');if(!el)return;
+ el.innerHTML=DOCS.length?DOCS.map(d=>{const c=BYT[d.ticker];return`<div class="doc"><b>${esc(d.name)}</b><span class="note">${esc(c?c.name:d.ticker)} · ${esc(d.kind)} · ${d.status==='reading'?'<span class="spin"></span>reading '+esc(d.prog):d.status==='ready'?d.pages.length+' pages'+(d.saved?'':' · not saved, kept for this visit'):d.status==='empty'?'no text found (scanned image PDF?)':'<span class="up">'+esc(d.err||'error')+'</span>'}</span>
+  <div class="ctrl" style="margin:6px 0 0">${d.status==='ready'?`<button class="btn sm" type="button" data-x="${d.id}">Extract evidence</button>`:''}<button class="btn sm ghost" type="button" data-del="${d.id}">Remove</button></div><div id="x-${d.id}"></div></div>`}).join(''):`<div style="margin-top:10px">${st('','No documents yet. Upload an annual report or rating report to ask questions with page citations.')}</div>`;
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await DB.del(b.dataset.del);DOCS=DOCS.filter(d=>d.id!==b.dataset.del);buildIndex();docsRender()});
+ el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>extract(b.dataset.x))}
+const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addFiles([...e.dataTransfer.files])};$('#docfile').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const norm=s=>String(s).toLowerCase().replace(/[“”"'’‘]/g,'').replace(/\s+/g,' ').trim();
+function verifyQuote(q,doc,page){if(!q||q.length<12)return false;const p=norm(doc.pages[page-1]||'');const nq=norm(q);if(p.includes(nq))return true;const w=nq.split(' ').filter(x=>x.length>2);if(w.length<4)return false;return w.filter(x=>p.includes(x)).length/w.length>=0.85}
+async function extract(id){const d=DOCS.find(x=>x.id===id),out=$('#x-'+id);if(!d)return;out.innerHTML=st('load','Searching the report for auditor, related-party and pledge disclosures…');
+ const Q=['auditor report qualified opinion basis for qualified opinion emphasis of matter material uncertainty going concern key audit matters','related party transactions loans advances guarantees given to related parties promoter group companies','contingent liabilities claims not acknowledged as debts guarantees','pledge of shares promoter encumbrance invocation','resignation of statutory auditor change in auditor CARO default in repayment of loans'];
+ const seen=new Set(),src=[];for(const q of Q)for(const c of search(q,null,6))if(c.doc.id===id&&!seen.has(c.page+':'+c.text.slice(0,40))&&src.length<16){seen.add(c.page+':'+c.text.slice(0,40));src.push(c)}
+ if(!src.length){out.innerHTML=st('','No auditor, related-party or pledge passages found in this document.');return}
+ const sys='You are a forensic accountant. Use ONLY the numbered source passages. Return ONLY a JSON array, no prose.';
+ const prompt=`Borrower: ${BYT[d.ticker]?.name||d.ticker}. From the sources, list each material finding about: auditor opinion (qualification, emphasis of matter, going-concern doubt, key audit matters), related-party transactions or loans to promoter entities, contingent liabilities, promoter pledge, auditor resignation or change, loan defaults.
+Return JSON: [{"category":"Auditor opinion|Related party|Contingent liability|Pledge|Auditor change|Default|Other","finding":"one sentence","severity":"none|low|moderate|severe","source":"S#","quote":"exact sentence copied from that source"}]. Use severity "none" for a clean, unmodified opinion. If nothing relevant, return [].
+SOURCES:
+${src.map((c,i)=>`[S${i+1}] ${c.doc.name}, page ${c.page}: ${c.text}`).join('\n\n')}`;
+ try{const r=await llm([{role:'user',content:prompt}],sys);const m=r.text.match(/\[[\s\S]*\]/);if(!m)throw new Error('The model did not return a list of findings.');let arr=JSON.parse(m[0]);if(!Array.isArray(arr))arr=[];
+  const items=arr.map(x=>{const n=parseInt(String(x.source||'').replace(/\D/g,''),10),s=src[n-1];return{category:String(x.category||'Other'),finding:String(x.finding||''),severity:['none','low','moderate','severe'].includes(x.severity)?x.severity:'low',page:s?s.page:'?',doc:d.name,quote:String(x.quote||''),verified:!!s&&verifyQuote(x.quote,d,s.page),provider:r.provider}}).filter(x=>x.finding);
+  DOCEV[d.ticker]=[...(DOCEV[d.ticker]||[]).filter(e=>e.doc!==d.name),...items];LS.set('drishti-docev',DOCEV);recompute();
+  $('#x-'+id).innerHTML=`<p class="note" style="margin:6px 0 0">${items.length} findings via ${esc(r.provider)}; ${items.filter(x=>x.verified).length} verified against the page text and added to the forensic score. See the borrower's evidence panel.</p>`}
+ catch(e){out.innerHTML=st('err',e.code==='nokey'?'Add your Gemini key in AI settings to extract findings. The passages below are the best matches:':e.message+' The passages below are the best matches:')+src.slice(0,4).map((c,i)=>`<div class="passage"><b>${esc(c.doc.name)} · p.${c.page}</b>\n${esc(c.text)}</div>`).join('')}}
+
+/* ============ Copilot chat ============ */
+let CHATS=LS.get('drishti-chats',[]),cur=CHATS[0]?.id||null;
+const MEMO_PROMPT=(f,p)=>`You are a senior corporate credit analyst at an Indian bank writing for the credit committee.
+Use ONLY the FACTS and SOURCES below. Never add a number that is not in them. Cite document passages as [S#].
+Write four short sections with these headings: "## Verdict", "## Key risks", "## Mitigants", "## Conditions and questions for management".
+Verdict: one or two sentences naming the recommended action and the Drishti band. Key risks and mitigants: 3–4 bullets each, each tied to a signal, covenant, forensic test, event or cited passage. Conditions: 3 covenants or conditions, then 3 questions. Plain English, under 300 words.
+FACTS:
+${f}
+SOURCES:
+${p}`;
+function facts(t){const c=BYT[t],L=c.L,sc=L.sc,fz=L.forensic;
+ return{borrower:c.name,sector:c.sector,financial_year:'FY'+L.fy,drishti_score:+L.final.toFixed(1),band:L.band,recommended_action:L.action,financial_score_before_news:+L.base.toFixed(1),previous_year_score:L.prev==null?null:+L.prev.toFixed(1),implied_pd_pct:+(L.pd*100).toFixed(1),
+  forensic_score:fz?+fz.score.toFixed(1):null,forensic_tests:fz?Object.fromEntries(Object.entries(fz.comp).map(([k,x])=>[M.forensic[k][0],x.risk==null?'no data':fmt(k,x.value)+' (risk '+Math.round(x.risk)+')'])):null,
+  signals:Object.fromEntries(Object.entries(sc.signals).map(([k,s])=>[SHORT[k],fmt(k,s.value)+' (risk '+Math.round(s.risk)+')'])),
+  covenants:Object.fromEntries(M.covenants.map(([k,l,th,d])=>[l+(d==='max'?' (max ':' (min ')+th+'x)',L.cov[k]==null?null:+L.cov[k].toFixed(2)])),covenants_breached:L.breaches,
+  debt_capacity_cr:{borrowings:Math.round(L.cap.debt),ebitda:Math.round(L.cap.ebitda),cash_conversion_pct:Math.round(L.cap.cash_conv*100),cfads:Math.round(L.size.cfads),cash_verified_capacity:Math.round(L.size.cap),headroom:Math.round(L.size.head)},
+  news_events:L.events.map(e=>({date:e.date,event:e.title,points:e.pts})),promoter_pledge_pct:c.pledge,screener_flags:c.flags,
+  document_findings:(DOCEV[t]||[]).filter(e=>e.verified).map(e=>({category:e.category,finding:e.finding,source:e.doc+' p.'+e.page})),
+  last_5_years_cr:Object.fromEntries([['sales','SALES'],['ebitda','EBITDA'],['pat','NP'],['cfo','CFO'],['borrowings','DEBT']].map(([n,k])=>[n,Object.fromEntries(c.years.slice(-5).map(y=>['FY'+y,c.fin[k]?.[String(y)]??null]))]))}}
+function md(t,srcs){let h=esc(t).split('\n').map(l=>{if(/^#{1,4}\s/.test(l))return'<h4>'+l.replace(/^#+\s*/,'')+'</h4>';if(/^\s*[-*•]\s/.test(l))return'<li>'+l.replace(/^\s*[-*•]\s/,'')+'</li>';return l.trim()?'<p>'+l+'</p>':''}).join('').replace(/(<li>.*?<\/li>)+/g,m=>'<ul>'+m+'</ul>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ if(srcs)h=h.replace(/\[S(\d+)\]/g,(m,n)=>srcs[n-1]?`<button type="button" class="cite" data-s="${n}">S${n} · p.${srcs[n-1].page}</button>`:'<span class="cite" style="background:#fde8e8;color:#9b2c2c">S'+n+'?</span>');return h}
+function verifyNums(text,f){const fs=JSON.stringify(f),known=new Set();(fs.match(/-?\d[\d,]*\.?\d*/g)||[]).forEach(n=>{const v=parseFloat(n.replace(/,/g,''));if(isFinite(v))[0,1,2].forEach(d=>known.add(Math.abs(v).toFixed(d)))});
+ const nums=(text.replace(/\[S\d+\]/g,'').match(/\d[\d,]*\.?\d*/g)||[]).map(n=>n.replace(/,/g,'').replace(/\.$/,'')).filter(n=>n.length&&!/^(19|20)\d\d$/.test(n)&&!['1','2','3','4','5','6','7','8','9','10','12'].includes(n));
+ const bad=nums.filter(n=>![0,1,2].some(d=>known.has(parseFloat(n).toFixed(d))));return{n:nums.length,bad:[...new Set(bad)]}}
+function showSource(s){if(!s){return}$('#viewer').innerHTML=`<b>${esc(s.doc.name)}</b> · page ${s.page} · ${esc(BYT[s.doc.ticker]?.name||'')}<div class="passage">${esc(s.text)}</div>`;location.hash!=='#copilot'&&null}
+function memoReset(){const c=BYT[state.sel];$('#memo').innerHTML=`<p class="note">Press “Draft memo” for a committee note on ${esc(c.name)}. ${!SET.key?'Add your Gemini key in AI settings (AI Copilot tab) first.':''}</p>`;$('#memo-check').textContent=''}
+$('#memo-btn').onclick=async()=>{const t=state.sel,f=facts(t),srcs=search(BYT[t].name+' auditor related party contingent liabilities borrowings rating outlook',t,6),b=$('#memo-btn');b.disabled=true;$('#memo').innerHTML=st('load','Drafting from the computed facts…');$('#memo-check').textContent='';
+ try{const r=await llm([{role:'user',content:MEMO_PROMPT(JSON.stringify(f),srcs.map((c,i)=>`[S${i+1}] ${c.doc.name}, page ${c.page}: ${c.text}`).join('\n\n')||'none uploaded')}],'Follow the instructions exactly.',txt=>{if(state.sel===t)$('#memo').innerHTML=md(txt,srcs)});
+  if(state.sel!==t)return;$('#memo').innerHTML=md(r.text,srcs)+`<p class="note">Drafted by ${esc(r.provider)}.</p>`;$('#memo').querySelectorAll('.cite').forEach(x=>x.onclick=()=>{showSource(srcs[x.dataset.s-1]);location.hash='copilot'});
+  const v=verifyNums(r.text,{f,s:srcs.map(s=>s.text)});$('#memo-check').innerHTML=v.bad.length?`<span class="up">Check: ${v.n-v.bad.length} of ${v.n} figures match the data. Not found: ${esc(v.bad.join(', '))}. Verify before use.</span>`:`<span class="down">Check: all ${v.n} figures match the computed data or cited passages.</span>`}
+ catch(e){$('#memo').innerHTML=st('err',e.message)}finally{b.disabled=false}};
+function sessRender(){$('#sessions').innerHTML=CHATS.length?CHATS.map(c=>`<button type="button" class="sess" data-id="${c.id}" aria-current="${c.id===cur}">${esc(c.title)}<div class="note">${esc(c.when)}</div></button>`).join(''):'<p class="note">No chats yet.</p>';
+ $('#sessions').querySelectorAll('.sess').forEach(b=>b.onclick=()=>{cur=b.dataset.id;chatRender()})}
+function chatRender(){sessRender();const c=CHATS.find(x=>x.id===cur);const log=$('#chatlog');
+ if(!c||!c.msgs.length){log.innerHTML=`<div class="msg a">Ask about a borrower's risks, covenants, forensic flags or debt capacity. Upload its annual report on the right and I will answer from the report with page citations. ${!SET.key?'<br><br><b>No Gemini key yet</b>: I will show the most relevant passages and computed facts instead of a written answer.':''}</div>`;return}
+ log.innerHTML=c.msgs.map((m,i)=>m.role==='user'?`<div class="msg u">${esc(m.content)}</div>`:`<div class="msg a" data-i="${i}">${md(m.content,m.srcs)}${m.meta?`<div class="meta">${esc(m.meta)}</div>`:''}</div>`).join('');
+ log.querySelectorAll('.msg.a[data-i]').forEach(el=>{const m=c.msgs[el.dataset.i];el.querySelectorAll('.cite').forEach(x=>x.onclick=()=>showSource(m.srcs[x.dataset.s-1]))});log.scrollTop=1e9}
+function saveChats(){const slim=CHATS.slice(0,25).map(c=>({...c,msgs:c.msgs.map(m=>({...m,srcs:m.srcs?m.srcs.map(s=>({page:s.page,text:s.text,doc:{name:s.doc.name,ticker:s.doc.ticker}})):undefined}))}));LS.set('drishti-chats',slim)}
+$('#newchat').onclick=()=>{cur=null;chatRender()};
+async function ask(q){q=q.trim();if(!q)return;let c=CHATS.find(x=>x.id===cur);if(!c){c={id:'c'+Date.now(),title:q.slice(0,48),when:new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}),msgs:[]};CHATS.unshift(c);cur=c.id}
+ c.msgs.push({role:'user',content:q});chatRender();const t=$('#scope').value,srcs=search(q,t||null,8);
+ const pend=document.createElement('div');pend.className='msg a';pend.innerHTML=st('load','Retrieving evidence and drafting…');$('#chatlog').appendChild(pend);$('#chatlog').scrollTop=1e9;
+ const f=t?facts(t):{portfolio:LIVE.map(x=>({ticker:x.ticker,name:x.name,sector:x.sector,score:+x.L.final.toFixed(1),band:x.L.band,forensic:x.L.forensic?+x.L.forensic.score.toFixed(1):null,borrowings_cr:Math.round(x.L.cap.debt),headroom_cr:Math.round(x.L.size.head),breaches:x.L.breaches,top_trigger:SHORT[x.top]}))};
+ const sys=`You are Drishti, a credit and forensic-accounting assistant inside a bank's early-warning dashboard. Answer ONLY from the FACTS (computed by the dashboard) and the numbered SOURCES (passages from uploaded documents). Cite every statement taken from a source as [S#]. If the answer is not in them, say so plainly and suggest which document to upload. Amounts are ₹ crore. Under 220 words, end with a clear recommendation where relevant.`;
+ const ctx=`FACTS:\n${JSON.stringify(f)}\n\nSOURCES:\n${srcs.map((s,i)=>`[S${i+1}] ${s.doc.name} (${BYT[s.doc.ticker]?.name||''}), page ${s.page}: ${s.text}`).join('\n\n')||'No uploaded documents match.'}\n\nQUESTION: ${q}`;
+ const hist=c.msgs.slice(0,-1).slice(-6).map(m=>({role:m.role,content:m.content}));
+ try{const r=await llm([...hist,{role:'user',content:ctx}],sys,txt=>{pend.innerHTML=md(txt,srcs)});const cited=(r.text.match(/\[S\d+\]/g)||[]).length;
+  c.msgs.push({role:'assistant',content:r.text,srcs,meta:`${r.provider} · ${srcs.length} passages retrieved · ${cited} citations${srcs.length&&!cited?' · no citation given, treat with care':''}`})}
+ catch(e){const fb=srcs.length?'I could not reach an AI provider ('+e.message+'). The most relevant passages are:\n'+srcs.slice(0,5).map((s,i)=>`- [S${i+1}] ${s.doc.name}, page ${s.page}: ${s.text.slice(0,260)}…`).join('\n'):'I could not reach an AI provider ('+e.message+') and no uploaded passage matches. Computed facts for the borrower are on the Borrower tab.';
+  c.msgs.push({role:'assistant',content:fb,srcs,meta:'Retrieval only'})}
+ pend.remove();saveChats();chatRender()}
+$('#chatform').addEventListener('submit',e=>{e.preventDefault();const q=$('#chatin').value;$('#chatin').value='';ask(q)});
+$('#chatin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatform').requestSubmit()}});
+$('#scope').onchange=()=>{const t=$('#scope').value;$('#scopenote').textContent=t?(DOCS.filter(d=>d.ticker===t).length+' document(s) for this borrower'):DOCS.length+' document(s) in total'};
+async function aiInit(){const qs=['What are the biggest forensic red flags here?','Did the auditor qualify the accounts? Cite the page.','List related-party loans and guarantees with pages','Can this borrower take ₹1,000 cr more?'];
+ $('#asks').innerHTML=qs.map(q=>`<button type="button" class="btn sm ghost">${esc(q)}</button>`).join('');$('#asks').querySelectorAll('button').forEach(b=>b.onclick=()=>ask(b.textContent));
+ try{DOCS=(await DB.all()).map(d=>({...d,status:'ready',saved:true}));buildIndex()}catch(e){DOCS=[]}docsRender();$('#scope').onchange();chatRender();provRender();
+ }
+boot();
+}
+</script>
+</body>
+</html>
