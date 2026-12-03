@@ -903,7 +903,7 @@ $('#s-test').onclick=async()=>{const k=SET.key;SET.key=$('#s-key').value.trim();
 
 /* ============ Documents & retrieval ============ */
 let DOCS=[],IDX=null;const STOP=new Set('the of and to in a is for on by with as at from that this be are was or an it its which has have had not were their our will any been also all may such than other into these those per under over'.split(' '));
-const tok=s=>String(s).toLowerCase().replace(/[^a-z0-9₹%.\- ]+/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+const tok=s=>String(s).toLowerCase().replace(/[^a-z0-9₹%. ]+/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
 function buildIndex(){const ch=[];for(const d of DOCS)d.pages.forEach((p,i)=>{const t=p.replace(/\s+/g,' ').trim();for(let s=0;s<t.length;s+=900){const txt=t.slice(Math.max(0,s-150),s+1050);if(txt.length>40)ch.push({doc:d,page:i+1,text:txt,toks:tok(txt)})}});
  const df={};for(const c of ch)for(const w of new Set(c.toks))df[w]=(df[w]||0)+1;IDX={ch,df,N:ch.length,avg:ch.reduce((a,c)=>a+c.toks.length,0)/Math.max(1,ch.length)}}
 function search(q,ticker,k=8){if(!IDX||!IDX.N)return[];const qt=[...new Set(tok(q))],res=[];for(const c of IDX.ch){if(ticker&&c.doc.ticker!==ticker)continue;const tf={};for(const w of c.toks)tf[w]=(tf[w]||0)+1;let s=0;
